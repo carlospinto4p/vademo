@@ -30,7 +30,7 @@ class WikiLinksTest {
 
     @Test
     fun `heading anchor is dropped from the target`() {
-        assertEquals("[tyfold](vademo-note:tyfold)", WikiLinks.toMarkdown("[[tyfold#Scorecard]]"))
+        assertEquals("[orchard](vademo-note:orchard)", WikiLinks.toMarkdown("[[orchard#Scorecard]]"))
     }
 
     @Test

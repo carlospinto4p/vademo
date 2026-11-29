@@ -1,6 +1,23 @@
 ## Changelog - vademo
 
 
+### v0.30.0 - 29th November 2026
+
+- Diagrams now live in a knowledge base's `.graphs/` folder; the folder
+  named after a desktop editor is no longer read. `Diagram.FOLDER` and
+  every path in the tests follow.
+- Added `docs/graph-format.md`: the graph format in full (the file, the
+  check, where the boxes sit, its use in a knowledge base), so vademo's
+  docs no longer point at another editor's private documentation.
+- Removed every mention of that editor from code comments, UI text,
+  tests, `README.md`, `CLAUDE.md`, `roadmap.md`, `backlog.md` and both
+  changelogs. The empty Diagrams list now says to have an agent write one
+  in the graph format; a box's folder field says what the folder is for.
+- Renamed the example note in the tests (`ideas/orchard.md`).
+- Added a `CLAUDE.md` rule: no other editor of the format is named in
+  this repository.
+
+
 ### v0.29.19 - 28th November 2026
 
 - Rotated changelog: archived 3 entries to `changelog/2026.md`.

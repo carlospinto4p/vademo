@@ -34,7 +34,7 @@ data class DiagramState(
     val editable: Boolean = false,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
-    /** Why the current diagram is not being saved, in tyfold's words; empty while it saves normally. */
+    /** Why the current diagram is not being saved, in the format's words; empty while it saves normally. */
     val problems: List<String> = emptyList(),
     /** The box an arrow is being drawn from, waiting for a tap on the box it goes to. */
     val connectingFrom: String? = null,
@@ -52,11 +52,10 @@ data class DiagramState(
 /**
  * A diagram on its own screen, and its editing. Each edit is a new
  * [DiagramDocument]; the old ones are the undo history, which starts over
- * whenever the file is read again, as tyfold's does (undoing past a change
+ * whenever the file is read again (undoing past a change
  * made elsewhere would write the older diagram over it).
  *
- * An edit is written to the file 400 ms after the last one, as tyfold writes
- * its canvas. Nothing is written over a file that changed on disk since it was
+ * An edit is written to the file 400 ms after the last one. Nothing is written over a file that changed on disk since it was
  * read: a sync may have brought a new version, so the file is read again and
  * the screen says the edit was not saved. Nothing is written while the
  * knowledge base waits for a conflict to be resolved, as with notes.
@@ -301,7 +300,7 @@ class DiagramViewModel @Inject constructor(
 
     fun dragEnded() = saveMoves()
 
-    /** tyfold's Tidy: forgets every place dragged on this phone, so the layout places everything again. */
+    /** Tidy: forgets every place dragged on this phone, so the layout places everything again. */
     fun tidy() {
         _state.update { it.copy(moves = emptyMap()) }
         saveMoves()

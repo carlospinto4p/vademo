@@ -1,10 +1,9 @@
 package com.cpinto.vademo.kb
 
 /**
- * A diagram as a Mermaid `flowchart`, ported line for line from tyfold's
- * `src-tauri/src/graph/export.rs` so both apps export the same text. tyfold
- * checked that syntax by rendering it with mermaid 12 (its module comment
- * says how); this port is checked against that module's own test cases.
+ * A diagram as a Mermaid `flowchart`, the same text the format's other
+ * editors export. The syntax was checked by rendering it with mermaid 12, and
+ * [MermaidExportTest] holds the reference cases with their expected output.
  *
  * Groups become subgraphs, nested as deep as the groups are; a box says its
  * label, its tag, its status in brackets and its legend entry in
@@ -35,7 +34,7 @@ object MermaidExport {
     fun chart(diagram: Diagram): String {
         val nodes = diagram.nodes
         val index = nodes.withIndex().associate { (i, n) -> n.id to i }
-        // tyfold exports only files it has checked; vademo may hold one whose parent is not a group,
+        // Other editors export only files they have checked; vademo may hold one whose parent is not a group,
         // and such a box is written at the top level rather than dropped.
         val parentOf = nodes.associate { n -> n.id to n.parent?.takeIf { p -> index[p]?.let { nodes[it].isGroup } == true } }
         val members = mutableMapOf<String, MutableList<Int>>()
@@ -74,6 +73,6 @@ object MermaidExport {
         return lines.joinToString("\n")
     }
 
-    /** The chart in a fenced block, as tyfold writes a `.md` export, so it renders wherever Markdown does. */
+    /** The chart in a fenced block, as a `.md` export is written, so it renders wherever Markdown does. */
     fun markdown(diagram: Diagram): String = "```mermaid\n${chart(diagram)}\n```\n"
 }

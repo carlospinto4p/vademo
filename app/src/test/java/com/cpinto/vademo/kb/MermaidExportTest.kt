@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/** tyfold's own cases for its Mermaid export (`src-tauri/src/graph/export.rs`), with its expected output. */
+/** The reference cases for the Mermaid export, with their expected output. */
 class MermaidExportTest {
 
     @Test

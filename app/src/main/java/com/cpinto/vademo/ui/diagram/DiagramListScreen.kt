@@ -92,8 +92,8 @@ fun DiagramListScreen(
         }
         if (list.isEmpty()) {
             Text(
-                "No diagrams yet. They are the files in this knowledge base's .tyfold-graphs folder: " +
-                    "start one with New diagram, or have an agent draw one with tyfold's graph tool.",
+                "No diagrams yet. They are the files in this knowledge base's .graphs folder: " +
+                    "start one with New diagram, or have an agent write one in the graph format.",
                 Modifier.padding(padding).padding(16.dp),
             )
             return@Scaffold

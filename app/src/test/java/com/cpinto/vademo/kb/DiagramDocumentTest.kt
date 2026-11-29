@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test
 
 class DiagramDocumentTest {
 
-    /** As tyfold writes a file: its key order, two-space indent, a final newline. */
-    private val tyfoldText = """
+    /** A file in the format's own layout: its key order, two-space indent, a final newline. */
+    private val formatText = """
         {
           "version": 1,
           "title": "Payments",
@@ -68,13 +68,13 @@ class DiagramDocumentTest {
         }
     """.trimIndent() + "\n"
 
-    private val doc = DiagramDocument.parse(tyfoldText)
+    private val doc = DiagramDocument.parse(formatText)
 
     private fun DiagramDocument.node(id: String) = diagram.nodes.single { it.id == id }
 
     @Test
-    fun `a file tyfold wrote is written back byte for byte`() {
-        assertEquals(tyfoldText, doc.toText())
+    fun `a file in the format's layout is written back byte for byte`() {
+        assertEquals(formatText, doc.toText())
     }
 
     @Test
@@ -96,12 +96,12 @@ class DiagramDocumentTest {
     @Test
     fun `an edit changes only the lines it is about`() {
         val edited = doc.editNode("ledger", NodeFields(label = "Ledger DB")).toText()
-        val changed = tyfoldText.lines().zip(edited.lines()).filter { (a, b) -> a != b }
+        val changed = formatText.lines().zip(edited.lines()).filter { (a, b) -> a != b }
         assertEquals(listOf("      \"label\": \"Ledger\"" to "      \"label\": \"Ledger DB\""), changed)
     }
 
     @Test
-    fun `new boxes, groups and arrows take tyfold's free ids and words`() {
+    fun `new boxes, groups and arrows take the format's free ids and words`() {
         val (one, a) = DiagramDocument.new("New").addNode(group = false)
         val (two, b) = one.addNode(group = false)
         val (three, g) = two.addNode(group = true)
@@ -214,7 +214,7 @@ class DiagramDocumentTest {
     fun `a cut and a paste move a box, arrows included, into another diagram`() {
         val (left, clip) = doc.cut(setOf("api", "ledger"))!!
         assertEquals(listOf("backend"), left.diagram.nodes.map { it.id })
-        val (other, _) = DiagramDocument.parse(tyfoldText).removeNodes(setOf("api", "ledger")).paste(clip)
+        val (other, _) = DiagramDocument.parse(formatText).removeNodes(setOf("api", "ledger")).paste(clip)
         assertEquals(setOf("backend", "api", "ledger"), other.diagram.nodes.map { it.id }.toSet())
         assertEquals("e1", other.diagram.edges.single().id)
         assertEquals("backend", other.node("api").parent) // its group is there, so it goes back in
@@ -240,7 +240,7 @@ class DiagramDocumentTest {
     }
 
     @Test
-    fun `the check finds what tyfold refuses, in its words`() {
+    fun `the check finds what the format refuses, in its words`() {
         val broken = DiagramDocument.parse(
             """{ "version": 2,
                  "legend": [{ "id": "x", "label": "" }],

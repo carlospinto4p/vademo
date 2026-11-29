@@ -56,7 +56,7 @@ class DiagramViewModelTest {
         // when a test ends resumes on Main, which must then still exist.
         Dispatchers.setMain(main)
         moves = DiagramMoves(File(tmp, "diagram-moves"))
-        file = File(tmp, "kb/example/.tyfold-graphs/plan.json")
+        file = File(tmp, "kb/example/.graphs/plan.json")
         file.parentFile.mkdirs()
         file.writeText(DiagramDocument.new("Plan").toText())
     }

@@ -8,14 +8,13 @@ import java.io.File
 import java.io.IOException
 
 /**
- * A diagram in tyfold's graph format: `.tyfold-graphs/<name>.json` at the root
- * of a knowledge base, written by agents with tyfold's `tyfold_graph_write`
- * tool. The format and its rules are tyfold's (`docs/GRAPH-PANE.md` in that
- * repository, "The file"). This class is for reading and drawing it; vademo's
+ * A diagram in the graph format: `.graphs/<name>.json` at the root of a
+ * knowledge base, usually written by agents. The format and its rules are in
+ * `docs/graph-format.md`. This class is for reading and drawing it; vademo's
  * edits go through [DiagramDocument], which works on the file's own JSON.
  *
- * Unknown keys are ignored rather than refused: tyfold already refuses them
- * when the file is written, and a newer tyfold adding a key should not stop
+ * Unknown keys are ignored rather than refused: writers already refuse them
+ * when the file is written, and a newer writer adding a key should not stop
  * an older vademo from showing the rest.
  */
 @Serializable
@@ -30,16 +29,16 @@ data class Diagram(
     @Serializable
     enum class Direction { LR, TB }
 
-    /** The legend's colour for [category]: its place in the legend, as in tyfold. */
+    /** The legend's colour for [category]: its place in the legend. */
     fun hueOf(category: String?): Float? {
         val i = legend.indexOfFirst { it.id == category }
         return if (i < 0) null else LEGEND_HUES[i % LEGEND_HUES.size]
     }
 
     companion object {
-        const val FOLDER = ".tyfold-graphs"
+        const val FOLDER = ".graphs"
 
-        /** tyfold's `LEGEND_HUES` (`src/lib/graph/legend.ts`), so a diagram has the same colours in both. */
+        /** The format's legend hues, in order, so a diagram has the same colours in every editor. */
         val LEGEND_HUES = floatArrayOf(225f, 315f, 180f, 270f, 75f, 30f, 135f, 0f)
 
         /** An unknown status or kind falls back to its default instead of failing the whole file. */
@@ -66,11 +65,11 @@ data class DiagramNode(
     val tag: String? = null,
     val notes: String? = null,
     val ref: Ref? = null,
-    /** Where the box's work is done, such as a worktree; tyfold links it to a session there. */
+    /** Where the box's work is done, such as a worktree. */
     val folder: String? = null,
     val status: Status? = null,
     val category: String? = null,
-    /** Relative to the parent group's top-left corner, as tyfold draws it. */
+    /** Relative to the parent group's top-left corner. */
     val position: Position? = null,
     val size: Size? = null,
 ) {
@@ -90,7 +89,7 @@ data class DiagramNode(
 
     val isGroup: Boolean get() = kind == Kind.GROUP
 
-    /** What the box says: its label, or its id when it has none, as in tyfold. */
+    /** What the box says: its label, or its id when it has none. */
     val text: String get() = label.ifBlank { id }
 }
 

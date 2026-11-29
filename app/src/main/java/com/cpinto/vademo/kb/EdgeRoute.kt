@@ -9,9 +9,8 @@ import com.cpinto.vademo.kb.Diagram.Direction
  * crosses a plain box that is not one of its ends, the arrow is drawn through
  * way points instead, in one of two ways:
  *
- * - **An arrow running the diagram's way** follows tyfold's
- *   `src/lib/graph/canvas/edgeRoute.ts` ("An arrow goes round a box its curve
- *   would cross" in its `docs/GRAPH-PANE.md`): straight out of its source, one
+ * - **An arrow running the diagram's way** goes round a box its curve would
+ *   cross (`docs/graph-format.md`): straight out of its source, one
  *   short bend in the gap nearest its middle that no box is in, and straight
  *   into its target, with its label on the bend. With no such gap it stays
  *   straight.
@@ -19,12 +18,12 @@ import com.cpinto.vademo.kb.Diagram.Direction
  *   out of the side of its source, back along a lane no box stands in between
  *   its two ends, and into the same side of its target, with its label on the
  *   lane. The lane is the free one nearest the boxes, inside the drawing. With
- *   none it stays straight. tyfold leaves such an arrow straight; this part is
- *   vademo's own, until tyfold does the same.
+ *   none it stays straight. Other editors may leave such an arrow straight;
+ *   this part is vademo's own.
  *
  * It is worked out each time the arrow is drawn, from where the boxes are, so
  * it holds after dragging and nothing about it is in the file. It does not
- * look at other arrows, so two arrows can still cross, as in tyfold.
+ * look at other arrows, so two arrows can still cross.
  */
 object EdgeRoute {
 
@@ -116,7 +115,7 @@ object EdgeRoute {
         fun point(m: Double, c: Double) = if (horizontal) Position(m, c) else Position(c, m)
     }
 
-    /** tyfold's `detour`: one bend in the gap nearest the arrow's middle. */
+    /** The detour: one bend in the gap nearest the arrow's middle. */
     private fun bend(from: Placed, to: Placed, axes: Axes, boxes: List<Placed>): Detour? = with(axes) {
         // Out of the source's leading side and into the target's trailing side, at their middles.
         val start = main(from) + length(from)

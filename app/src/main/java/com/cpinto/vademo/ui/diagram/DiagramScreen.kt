@@ -152,7 +152,7 @@ fun DiagramScreen(
                             bounds = bounds,
                         )
                     }
-                    // Recorded with tyfold's export margin round it (`PADDING` in its graphExport.ts);
+                    // Recorded with the format's export margin round it;
                     // the screen draws the recording back at the content's own place.
                     val recording = if (!exporting) Modifier else Modifier.drawWithContent {
                         val margin = EXPORT_MARGIN.toPx()

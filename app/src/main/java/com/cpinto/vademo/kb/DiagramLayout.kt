@@ -13,17 +13,16 @@ data class DiagramPlaces(val boxes: Map<String, Placed>, val width: Double, val 
 /**
  * Where every box of a [Diagram] goes, in dp.
  *
- * When every node has a `position` the file's places are used, as tyfold does.
- * Otherwise everything is laid out from the diagram's shape, following tyfold's
- * `src/lib/graph/canvas/layout.ts`: a layered layout in the diagram's direction,
- * run once per group, innermost groups first, so each group is sized around
- * what it holds and then placed as one box in the group around it. An edge
- * reaching into another group orders the two boxes it runs between at each
- * level. tyfold runs dagre for each layer; [rank] is a small layered layout of
- * the same kind (layers by longest path, order by barycentre), since dagre is
- * a JavaScript library.
+ * When every node has a `position` the file's places are used. Otherwise
+ * everything is laid out from the diagram's shape: a layered layout in the
+ * diagram's direction, run once per group, innermost groups first, so each
+ * group is sized around what it holds and then placed as one box in the
+ * group around it. An edge reaching into another group orders the two boxes
+ * it runs between at each level. [rank] is a small layered layout in the style of dagre (layers by
+ * longest path, order by barycentre), since dagre itself is a JavaScript
+ * library.
  *
- * After each run, `settle` (tyfold's `settle` and `clearRays`) moves a box
+ * After each run, `settle` (with [clearRays]) moves a box
  * with an arrow leaving its group sideways until the arrow's line misses every
  * box ahead of it, and brings the box at the arrow's other end level with that
  * line where it is free to move. An arrow still over a box when drawn goes
@@ -34,7 +33,7 @@ data class DiagramPlaces(val boxes: Map<String, Placed>, val width: Double, val 
  */
 object DiagramLayout {
 
-    /** tyfold's `GROUP_PADDING`, `DEFAULT_GROUP_SIZE` and spacings, read as dp. */
+    /** The format's group padding, empty-group size and spacings, read as dp. */
     const val PAD_TOP = 48.0
     const val PAD_SIDE = 20.0
     const val PAD_BOTTOM = 20.0
@@ -284,7 +283,7 @@ object DiagramLayout {
      * across: left between two of them, its ray would cross an arrow from a box
      * the ray passes to one of those. Any other box it would then sit on is
      * pushed along. Boxes only ever move one way, so it settles; the pass limit
-     * is for a shape that would not. tyfold's `clearRays`.
+     * is for a shape that would not.
      */
     private fun clearRays(placed: Map<String, Spot>, boxes: Map<String, Box>, rays: List<Ray>, direction: Direction, gap: Double) {
         if (rays.isEmpty()) return

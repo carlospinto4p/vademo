@@ -15,7 +15,7 @@ import javax.inject.Singleton
 /**
  * Where boxes were dragged on this phone, per diagram: offsets in dp from
  * where the layout puts them. Kept in the app's own storage, never in the
- * diagram file (tyfold keeps dragged places off the file too) and never in
+ * diagram file (the format keeps dragged places off it) and never in
  * the knowledge base's folder, which sync pushes to GitHub whole.
  */
 @Singleton

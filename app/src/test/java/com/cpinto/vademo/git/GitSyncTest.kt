@@ -37,7 +37,7 @@ class GitSyncTest {
         Git.init().setInitialBranch("main").setDirectory(computer).call().use { git ->
             git.remoteAdd().setName("origin").setUri(org.eclipse.jgit.transport.URIish(remoteUrl)).call()
             File(computer, "ideas").mkdirs()
-            File(computer, "ideas/tyfold.md").writeText("line one\nline two\nline three\n")
+            File(computer, "ideas/orchard.md").writeText("line one\nline two\nline three\n")
             git.add().addFilepattern(".").call()
             git.commit().setMessage("note: first").setAuthor("Computer", "c@example.invalid").call()
             git.push().setRemote("origin").add("main").call()
@@ -68,18 +68,18 @@ class GitSyncTest {
     fun `first sync clones the repository`() {
         val outcome = sync.sync(remoteUrl, phone)
         assertEquals(SyncOutcome.Synced(cloned = true), outcome)
-        assertEquals("line one\nline two\nline three\n", File(phone, "ideas/tyfold.md").readText())
+        assertEquals("line one\nline two\nline three\n", File(phone, "ideas/orchard.md").readText())
     }
 
     @Test
     fun `sync pulls changes made on the computer`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "changed on computer\n")
+        computerEdits("ideas/orchard.md", "changed on computer\n")
 
         val outcome = sync.sync(remoteUrl, phone) as SyncOutcome.Synced
         assertEquals(1, outcome.pulled)
         assertEquals(0, outcome.pushed)
-        assertEquals("changed on computer\n", File(phone, "ideas/tyfold.md").readText())
+        assertEquals("changed on computer\n", File(phone, "ideas/orchard.md").readText())
     }
 
     @Test
@@ -87,72 +87,72 @@ class GitSyncTest {
         val reader = GitSync(credentials = null, author = Author("", ""))
         assertEquals(SyncOutcome.Synced(cloned = true), reader.sync(remoteUrl, phone))
 
-        computerEdits("ideas/tyfold.md", "changed on computer\n")
+        computerEdits("ideas/orchard.md", "changed on computer\n")
         val outcome = reader.sync(remoteUrl, phone) as SyncOutcome.Synced
         assertEquals(1, outcome.pulled)
-        assertEquals("changed on computer\n", File(phone, "ideas/tyfold.md").readText())
+        assertEquals("changed on computer\n", File(phone, "ideas/orchard.md").readText())
     }
 
     @Test
     fun `edits already staged when the app was killed before committing are still pushed`() {
         sync.sync(remoteUrl, phone)
-        File(phone, "ideas/tyfold.md").writeText("edited on phone\n")
+        File(phone, "ideas/orchard.md").writeText("edited on phone\n")
         File(phone, "ideas/new.md").writeText("new on phone\n")
         Git.open(phone).use { git ->
-            git.add().addFilepattern("ideas/tyfold.md").addFilepattern("ideas/new.md").call()
+            git.add().addFilepattern("ideas/orchard.md").addFilepattern("ideas/new.md").call()
         }
 
         val outcome = sync.sync(remoteUrl, phone) as SyncOutcome.Synced
 
-        assertEquals(listOf("ideas/new.md", "ideas/tyfold.md"), outcome.committed)
+        assertEquals(listOf("ideas/new.md", "ideas/orchard.md"), outcome.committed)
         assertEquals(1, outcome.pushed)
         assertEquals(emptyList<String>(), sync.localChanges(phone))
-        assertEquals("edited on phone\n", computerPulls("ideas/tyfold.md"))
+        assertEquals("edited on phone\n", computerPulls("ideas/orchard.md"))
         assertEquals("new on phone\n", File(computer, "ideas/new.md").readText())
     }
 
     @Test
     fun `a deletion already staged is still pushed`() {
         sync.sync(remoteUrl, phone)
-        Git.open(phone).use { git -> git.rm().addFilepattern("ideas/tyfold.md").call() }
+        Git.open(phone).use { git -> git.rm().addFilepattern("ideas/orchard.md").call() }
 
         val outcome = sync.sync(remoteUrl, phone) as SyncOutcome.Synced
 
-        assertEquals(listOf("ideas/tyfold.md"), outcome.committed)
+        assertEquals(listOf("ideas/orchard.md"), outcome.committed)
         assertEquals(emptyList<String>(), sync.localChanges(phone))
         Git.open(computer).use { it.pull().call() }
-        assertFalse(File(computer, "ideas/tyfold.md").exists())
+        assertFalse(File(computer, "ideas/orchard.md").exists())
     }
 
     @Test
     fun `an edit without a name and email is refused, not committed under a made-up identity`() {
         val reader = GitSync(credentials = null, author = Author("", ""))
         reader.sync(remoteUrl, phone)
-        File(phone, "ideas/tyfold.md").writeText("edited on phone\n")
+        File(phone, "ideas/orchard.md").writeText("edited on phone\n")
 
         val outcome = reader.sync(remoteUrl, phone)
 
         assertInstanceOf(SyncOutcome.Failed::class.java, outcome)
         assertTrue((outcome as SyncOutcome.Failed).message.contains("name and email"), outcome.message)
-        assertEquals(listOf("ideas/tyfold.md"), reader.localChanges(phone))
-        assertEquals("line one\nline two\nline three\n", computerPulls("ideas/tyfold.md"))
+        assertEquals(listOf("ideas/orchard.md"), reader.localChanges(phone))
+        assertEquals("line one\nline two\nline three\n", computerPulls("ideas/orchard.md"))
     }
 
     @Test
     fun `sync commits a phone edit and pushes it`() {
         sync.sync(remoteUrl, phone)
-        File(phone, "ideas/tyfold.md").writeText("edited on phone\n")
-        assertEquals(listOf("ideas/tyfold.md"), sync.localChanges(phone))
+        File(phone, "ideas/orchard.md").writeText("edited on phone\n")
+        assertEquals(listOf("ideas/orchard.md"), sync.localChanges(phone))
 
         val outcome = sync.sync(remoteUrl, phone) as SyncOutcome.Synced
-        assertEquals(listOf("ideas/tyfold.md"), outcome.committed)
+        assertEquals(listOf("ideas/orchard.md"), outcome.committed)
         assertEquals(1, outcome.pushed)
-        assertEquals("edited on phone\n", computerPulls("ideas/tyfold.md"))
+        assertEquals("edited on phone\n", computerPulls("ideas/orchard.md"))
         assertTrue(sync.localChanges(phone).isEmpty())
 
         Git.open(computer).use { git ->
             val last = git.log().setMaxCount(1).call().single()
-            assertEquals("note: edit tyfold from phone", last.fullMessage)
+            assertEquals("note: edit orchard from phone", last.fullMessage)
             assertEquals("Phone", last.authorIdent.name)
         }
     }
@@ -163,37 +163,37 @@ class GitSyncTest {
         File(phone, "ideas/new-idea.md").writeText("new\n")
         File(phone, "topics/consensus").mkdirs()
         File(phone, "topics/consensus/raft.md").writeText("in a new folder\n")
-        File(phone, "ideas/tyfold.md").delete()
+        File(phone, "ideas/orchard.md").delete()
 
         val outcome = sync.sync(remoteUrl, phone) as SyncOutcome.Synced
 
-        assertEquals(listOf("ideas/new-idea.md", "ideas/tyfold.md", "topics/consensus/raft.md"), outcome.committed)
+        assertEquals(listOf("ideas/new-idea.md", "ideas/orchard.md", "topics/consensus/raft.md"), outcome.committed)
         assertTrue(sync.localChanges(phone).isEmpty())
         Git.open(computer).use { it.pull().call() }
         assertTrue(File(computer, "ideas/new-idea.md").isFile)
         assertTrue(File(computer, "topics/consensus/raft.md").isFile)
-        assertFalse(File(computer, "ideas/tyfold.md").exists())
+        assertFalse(File(computer, "ideas/orchard.md").exists())
     }
 
     @Test
     fun `edits to different lines on both sides merge without asking`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "line one CHANGED\nline two\nline three\n")
-        File(phone, "ideas/tyfold.md").writeText("line one\nline two\nline three CHANGED\n")
+        computerEdits("ideas/orchard.md", "line one CHANGED\nline two\nline three\n")
+        File(phone, "ideas/orchard.md").writeText("line one\nline two\nline three CHANGED\n")
 
         val outcome = sync.sync(remoteUrl, phone) as SyncOutcome.Synced
         assertEquals(1, outcome.pulled)
-        assertEquals("line one CHANGED\nline two\nline three CHANGED\n", computerPulls("ideas/tyfold.md"))
+        assertEquals("line one CHANGED\nline two\nline three CHANGED\n", computerPulls("ideas/orchard.md"))
     }
 
     @Test
     fun `edits to the same line stop with a conflict and keep both versions`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "line one\nCOMPUTER\nline three\n")
-        File(phone, "ideas/tyfold.md").writeText("line one\nPHONE\nline three\n")
+        computerEdits("ideas/orchard.md", "line one\nCOMPUTER\nline three\n")
+        File(phone, "ideas/orchard.md").writeText("line one\nPHONE\nline three\n")
 
         val outcome = sync.sync(remoteUrl, phone)
-        assertEquals(SyncOutcome.Conflict(listOf("ideas/tyfold.md")), outcome)
+        assertEquals(SyncOutcome.Conflict(listOf("ideas/orchard.md")), outcome)
         assertTrue(GitSync.isMerging(phone))
 
         val conflict = sync.conflicts(phone).getOrThrow().single()
@@ -201,39 +201,39 @@ class GitSyncTest {
         assertEquals("line one\nCOMPUTER\nline three\n", conflict.theirs)
 
         // GitHub still has the computer's version: nothing was pushed or overwritten.
-        assertEquals("line one\nCOMPUTER\nline three\n", computerPulls("ideas/tyfold.md"))
+        assertEquals("line one\nCOMPUTER\nline three\n", computerPulls("ideas/orchard.md"))
     }
 
     @Test
     fun `a conflict is still reported on the next sync`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "COMPUTER\n")
-        File(phone, "ideas/tyfold.md").writeText("PHONE\n")
+        computerEdits("ideas/orchard.md", "COMPUTER\n")
+        File(phone, "ideas/orchard.md").writeText("PHONE\n")
         sync.sync(remoteUrl, phone)
 
-        assertEquals(SyncOutcome.Conflict(listOf("ideas/tyfold.md")), sync.sync(remoteUrl, phone))
+        assertEquals(SyncOutcome.Conflict(listOf("ideas/orchard.md")), sync.sync(remoteUrl, phone))
     }
 
     @Test
     fun `resolving a conflict pushes the chosen content`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "COMPUTER\n")
-        File(phone, "ideas/tyfold.md").writeText("PHONE\n")
+        computerEdits("ideas/orchard.md", "COMPUTER\n")
+        File(phone, "ideas/orchard.md").writeText("PHONE\n")
         sync.sync(remoteUrl, phone)
 
-        val outcome = sync.resolve(remoteUrl, phone, mapOf("ideas/tyfold.md" to "PHONE and COMPUTER\n"))
+        val outcome = sync.resolve(remoteUrl, phone, mapOf("ideas/orchard.md" to "PHONE and COMPUTER\n"))
 
         assertInstanceOf(SyncOutcome.Synced::class.java, outcome)
         assertFalse(GitSync.isMerging(phone))
-        assertEquals("PHONE and COMPUTER\n", computerPulls("ideas/tyfold.md"))
+        assertEquals("PHONE and COMPUTER\n", computerPulls("ideas/orchard.md"))
 
         Git.open(computer).use { git ->
             val merge = git.log().setMaxCount(1).call().single()
-            assertEquals("note: merge phone and GitHub edits to tyfold", merge.fullMessage)
+            assertEquals("note: merge phone and GitHub edits to orchard", merge.fullMessage)
             assertEquals("Phone", merge.authorIdent.name)
             // Both sides' commits are its parents, so neither edit is lost from history.
             val parents = merge.parents.map { git.repository.parseCommit(it).fullMessage }.toSet()
-            assertEquals(setOf("note: edit tyfold from phone", "note: computer edit"), parents)
+            assertEquals(setOf("note: edit orchard from phone", "note: computer edit"), parents)
         }
     }
 
@@ -253,8 +253,8 @@ class GitSyncTest {
     @Test
     fun `resolving requires a choice for every conflicting file`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "COMPUTER\n")
-        File(phone, "ideas/tyfold.md").writeText("PHONE\n")
+        computerEdits("ideas/orchard.md", "COMPUTER\n")
+        File(phone, "ideas/orchard.md").writeText("PHONE\n")
         sync.sync(remoteUrl, phone)
 
         val outcome = sync.resolve(remoteUrl, phone, emptyMap())
@@ -294,7 +294,7 @@ class GitSyncTest {
         File(partial, "ideas.md").writeText("half written")
 
         assertEquals(SyncOutcome.Synced(cloned = true), sync.sync(remoteUrl, phone))
-        assertEquals("line one\nline two\nline three\n", File(phone, "ideas/tyfold.md").readText())
+        assertEquals("line one\nline two\nline three\n", File(phone, "ideas/orchard.md").readText())
         assertFalse(partial.exists())
     }
 
@@ -324,21 +324,21 @@ class GitSyncTest {
         sync.sync(remoteUrl, phone)
         val other = File(tmp, "someone-else/kb-distributed-systems.git")
         Git.init().setBare(true).setInitialBranch("main").setDirectory(other).call().close()
-        File(phone, "ideas/tyfold.md").writeText("edited on phone\n")
+        File(phone, "ideas/orchard.md").writeText("edited on phone\n")
 
         val outcome = sync.sync(other.toURI().toString(), phone)
 
         assertInstanceOf(SyncOutcome.Failed::class.java, outcome)
         assertTrue((outcome as SyncOutcome.Failed).message.contains("/github.git"), outcome.message)
         // Nothing was committed or sent anywhere.
-        assertEquals(listOf("ideas/tyfold.md"), sync.localChanges(phone))
-        assertEquals("line one\nline two\nline three\n", computerPulls("ideas/tyfold.md"))
+        assertEquals(listOf("ideas/orchard.md"), sync.localChanges(phone))
+        assertEquals("line one\nline two\nline three\n", computerPulls("ideas/orchard.md"))
     }
 
     @Test
     fun `the same address written with or without slash and dot git still syncs`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "changed on computer\n")
+        computerEdits("ideas/orchard.md", "changed on computer\n")
 
         val outcome = sync.sync(remoteUrl.trimEnd('/').removeSuffix(".git") + "/", phone)
 
@@ -369,9 +369,9 @@ class GitSyncTest {
     @Test
     fun `inspect reports a ready clone with its edits`() {
         sync.sync(remoteUrl, phone)
-        File(phone, "ideas/tyfold.md").writeText("edited\n")
+        File(phone, "ideas/orchard.md").writeText("edited\n")
 
-        assertEquals(LocalState.Ready(listOf("ideas/tyfold.md"), merging = false), sync.inspect(phone))
+        assertEquals(LocalState.Ready(listOf("ideas/orchard.md"), merging = false), sync.inspect(phone))
     }
 
     @Test
@@ -435,14 +435,14 @@ class GitSyncTest {
     fun `a push rejected because GitHub moved on is merged and pushed again`() {
         sync.sync(remoteUrl, phone)
         computerPushesDuringEachSync(times = 1)
-        File(phone, "ideas/tyfold.md").writeText("edited on phone\n")
+        File(phone, "ideas/orchard.md").writeText("edited on phone\n")
 
         val outcome = sync.sync(remoteUrl, phone) as SyncOutcome.Synced
 
-        assertEquals(listOf("ideas/tyfold.md"), outcome.committed)
+        assertEquals(listOf("ideas/orchard.md"), outcome.committed)
         assertEquals(1, outcome.pulled)
         assertEquals(2, outcome.pushed)
-        assertEquals("edited on phone\n", computerPulls("ideas/tyfold.md"))
+        assertEquals("edited on phone\n", computerPulls("ideas/orchard.md"))
         assertEquals("race 0\n", File(computer, "ideas/race-0.md").readText())
     }
 
@@ -450,22 +450,22 @@ class GitSyncTest {
     fun `a push rejected on every attempt gives up and keeps the edit`() {
         sync.sync(remoteUrl, phone)
         computerPushesDuringEachSync(times = 3)
-        File(phone, "ideas/tyfold.md").writeText("edited on phone\n")
+        File(phone, "ideas/orchard.md").writeText("edited on phone\n")
 
         val outcome = sync.sync(remoteUrl, phone)
 
         assertEquals(SyncOutcome.Failed("GitHub kept changing during sync; try again"), outcome)
-        assertEquals("line one\nline two\nline three\n", computerPulls("ideas/tyfold.md"))
+        assertEquals("line one\nline two\nline three\n", computerPulls("ideas/orchard.md"))
         // The edit is committed on the phone, so the next sync sends it.
         assertInstanceOf(SyncOutcome.Synced::class.java, sync.sync(remoteUrl, phone))
-        assertEquals("edited on phone\n", computerPulls("ideas/tyfold.md"))
+        assertEquals("edited on phone\n", computerPulls("ideas/orchard.md"))
         assertEquals("race 2\n", File(computer, "ideas/race-2.md").readText())
     }
 
     @Test
     fun `a push refused for another reason is reported, not retried`() {
         sync.sync(remoteUrl, phone)
-        File(phone, "ideas/tyfold.md").writeText("edited on phone\n")
+        File(phone, "ideas/orchard.md").writeText("edited on phone\n")
         // A lock git left behind on GitHub's side stops the update of main.
         File(tmp, "github.git/refs/heads/main.lock").writeText("")
 
@@ -486,10 +486,10 @@ class GitSyncTest {
     @Test
     fun `a note deleted on the phone and edited on GitHub stops with a conflict`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "COMPUTER\n")
-        File(phone, "ideas/tyfold.md").delete()
+        computerEdits("ideas/orchard.md", "COMPUTER\n")
+        File(phone, "ideas/orchard.md").delete()
 
-        assertEquals(SyncOutcome.Conflict(listOf("ideas/tyfold.md")), sync.sync(remoteUrl, phone))
+        assertEquals(SyncOutcome.Conflict(listOf("ideas/orchard.md")), sync.sync(remoteUrl, phone))
         val conflict = sync.conflicts(phone).getOrThrow().single()
         assertEquals(null, conflict.mine)
         assertEquals("COMPUTER\n", conflict.theirs)
@@ -500,13 +500,13 @@ class GitSyncTest {
         sync.sync(remoteUrl, phone)
         Git.open(computer).use { git ->
             git.pull().call()
-            git.rm().addFilepattern("ideas/tyfold.md").call()
+            git.rm().addFilepattern("ideas/orchard.md").call()
             git.commit().setMessage("note: delete").setAuthor("Computer", "c@example.invalid").call()
             git.push().call()
         }
-        File(phone, "ideas/tyfold.md").writeText("PHONE\n")
+        File(phone, "ideas/orchard.md").writeText("PHONE\n")
 
-        assertEquals(SyncOutcome.Conflict(listOf("ideas/tyfold.md")), sync.sync(remoteUrl, phone))
+        assertEquals(SyncOutcome.Conflict(listOf("ideas/orchard.md")), sync.sync(remoteUrl, phone))
         val conflict = sync.conflicts(phone).getOrThrow().single()
         assertEquals("PHONE\n", conflict.mine)
         assertEquals(null, conflict.theirs)
@@ -515,31 +515,31 @@ class GitSyncTest {
     @Test
     fun `choosing the deletion in a conflict deletes the note on GitHub`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "COMPUTER\n")
-        File(phone, "ideas/tyfold.md").delete()
+        computerEdits("ideas/orchard.md", "COMPUTER\n")
+        File(phone, "ideas/orchard.md").delete()
         sync.sync(remoteUrl, phone)
 
-        val outcome = sync.resolve(remoteUrl, phone, mapOf("ideas/tyfold.md" to null))
+        val outcome = sync.resolve(remoteUrl, phone, mapOf("ideas/orchard.md" to null))
 
         assertInstanceOf(SyncOutcome.Synced::class.java, outcome)
         assertFalse(GitSync.isMerging(phone))
-        assertFalse(File(phone, "ideas/tyfold.md").exists())
+        assertFalse(File(phone, "ideas/orchard.md").exists())
         Git.open(computer).use { it.pull().call() }
-        assertFalse(File(computer, "ideas/tyfold.md").exists())
+        assertFalse(File(computer, "ideas/orchard.md").exists())
     }
 
     @Test
     fun `choosing the content in a delete conflict brings the note back`() {
         sync.sync(remoteUrl, phone)
-        computerEdits("ideas/tyfold.md", "COMPUTER\n")
-        File(phone, "ideas/tyfold.md").delete()
+        computerEdits("ideas/orchard.md", "COMPUTER\n")
+        File(phone, "ideas/orchard.md").delete()
         sync.sync(remoteUrl, phone)
 
-        val outcome = sync.resolve(remoteUrl, phone, mapOf("ideas/tyfold.md" to "COMPUTER\n"))
+        val outcome = sync.resolve(remoteUrl, phone, mapOf("ideas/orchard.md" to "COMPUTER\n"))
 
         assertInstanceOf(SyncOutcome.Synced::class.java, outcome)
-        assertEquals("COMPUTER\n", File(phone, "ideas/tyfold.md").readText())
-        assertEquals("COMPUTER\n", computerPulls("ideas/tyfold.md"))
+        assertEquals("COMPUTER\n", File(phone, "ideas/orchard.md").readText())
+        assertEquals("COMPUTER\n", computerPulls("ideas/orchard.md"))
     }
 
     private fun computerAddsSymlink(path: String, target: File) = Git.open(computer).use { git ->

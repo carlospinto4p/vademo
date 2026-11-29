@@ -59,11 +59,11 @@ class ReadAndEditTest {
         // Named like one of the default repositories, so the home screen lists it.
         kb = File(filesDir, "kb/kb-distributed-systems")
         write("index.md", note("Business", "hub", "- [[ideas]]"))
-        write("ideas/ideas.md", note("Ideas", "hub", "- [[tyfold]]"))
+        write("ideas/ideas.md", note("Ideas", "hub", "- [[orchard]]"))
         write(
-            "ideas/tyfold.md",
+            "ideas/orchard.md",
             note(
-                "Tyfold desktop app",
+                "Orchard desktop app",
                 "idea",
                 "Scored with the method below.\n\n[[business-idea-scorecard|the scorecard]]\n\n![[scoring]]\n",
             ),
@@ -73,7 +73,7 @@ class ReadAndEditTest {
             note("Business idea scorecard", "concept", "Seven criteria.", tags = "[scoring]"),
         )
         write(
-            ".tyfold-graphs/scoring.json",
+            ".graphs/scoring.json",
             """{ "title": "How an idea is scored", "direction": "LR",
                  "nodes": [ { "id": "idea", "label": "An idea" },
                             { "id": "card", "label": "The scorecard", "ref": { "path": "business-idea-scorecard.md" } } ],
@@ -95,7 +95,7 @@ class ReadAndEditTest {
     fun browseReadFollowALinkThenEdit() {
         compose.openNotes()
         compose.onNodeWithText("ideas").performClick()
-        compose.onNodeWithText("Tyfold desktop app").performClick()
+        compose.onNodeWithText("Orchard desktop app").performClick()
         compose.onNodeWithText("Scored with the method below.").assertIsDisplayed()
 
         compose.onNodeWithText("the scorecard").performClick()
@@ -160,14 +160,14 @@ class ReadAndEditTest {
         compose.onNodeWithText("New note", useUnmergedTree = true).performClick()
 
         // A name another note already has is refused, wherever that note is.
-        compose.onNode(hasSetTextAction() and hasText("Title")).performTextInput("Tyfold")
-        compose.onNode(hasSetTextAction() and hasText("tyfold")).assertIsDisplayed()
+        compose.onNode(hasSetTextAction() and hasText("Title")).performTextInput("Orchard")
+        compose.onNode(hasSetTextAction() and hasText("orchard")).assertIsDisplayed()
         compose.onNodeWithText("Create").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("There is already a note named tyfold", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("There is already a note named orchard", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
 
-        compose.onNode(hasSetTextAction() and hasText("Tyfold")).performTextReplacement("Pricing: one-off or yearly")
+        compose.onNode(hasSetTextAction() and hasText("Orchard")).performTextReplacement("Pricing: one-off or yearly")
         // The dates are filled in from here, when the note is made, to Save.
         val before = LocalDate.now()
         compose.onNodeWithText("Create").performClick()
@@ -203,7 +203,7 @@ class ReadAndEditTest {
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("Discard").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Tyfold desktop app")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Orchard desktop app")).fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(!File(kb, "ideas/scratch.md").exists())
     }
@@ -212,7 +212,7 @@ class ReadAndEditTest {
     fun goBackThenForwardAgain() {
         compose.openNotes()
         compose.onNodeWithText("ideas").performClick()
-        compose.onNodeWithText("Tyfold desktop app").performClick()
+        compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -275,12 +275,12 @@ class ReadAndEditTest {
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("3 notes")).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Tyfold desktop app").assertDoesNotExist()
+        compose.onNodeWithText("Orchard desktop app").assertDoesNotExist()
         compose.onNodeWithText("Ideas").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Tyfold desktop app")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Orchard desktop app")).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Tyfold desktop app").performClick()
+        compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -290,13 +290,13 @@ class ReadAndEditTest {
     fun showANoteOnTheMapThenOpenANeighbour() {
         compose.openNotes()
         compose.onNodeWithText("ideas").performClick()
-        compose.onNodeWithText("Tyfold desktop app").performClick()
+        compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("Show on map").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Around Tyfold desktop app")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Around Orchard desktop app")).fetchSemanticsNodes().isNotEmpty()
         }
         // Its links, one and two steps away, every one drawn as a note.
         compose.waitUntil(5_000) {
@@ -327,7 +327,7 @@ class ReadAndEditTest {
     fun aNoteShowsTheDiagramItEmbeds() {
         compose.openNotes()
         compose.onNodeWithText("ideas").performClick()
-        compose.onNodeWithText("Tyfold desktop app").performClick()
+        compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasContentDescription("Diagram: How an idea is scored")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -347,7 +347,7 @@ class ReadAndEditTest {
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Linked from (1)")).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Tyfold desktop app").performScrollTo().performClick()
+        compose.onNodeWithText("Orchard desktop app").performScrollTo().performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -360,7 +360,7 @@ class ReadAndEditTest {
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("idea (1)")).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Tyfold desktop app").performClick()
+        compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -378,7 +378,7 @@ class ReadAndEditTest {
             compose.onAllNodes(hasText("Business idea scorecard")).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNode(hasSetTextAction()).assert(hasText("kb:distributed-systems tag:scoring"))
-        compose.onNodeWithText("Tyfold desktop app").assertDoesNotExist()
+        compose.onNodeWithText("Orchard desktop app").assertDoesNotExist()
     }
 
     @Test
@@ -394,14 +394,14 @@ class ReadAndEditTest {
             compose.onAllNodes(hasText("read-later")).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNode(hasSetTextAction()).assert(hasText("kb:distributed-systems folder:inbox"))
-        compose.onNodeWithText("Tyfold desktop app").assertDoesNotExist()
+        compose.onNodeWithText("Orchard desktop app").assertDoesNotExist()
     }
 
     @Test
     fun aNoteTypeChipListsTheNotesOfThatType() {
         compose.openNotes()
         compose.onNodeWithText("ideas").performClick()
-        compose.onNodeWithText("Tyfold desktop app").performClick()
+        compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -410,7 +410,7 @@ class ReadAndEditTest {
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("kb:distributed-systems type:idea")).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Tyfold desktop app").assertIsDisplayed()
+        compose.onNodeWithText("Orchard desktop app").assertIsDisplayed()
         compose.onNodeWithText("Business idea scorecard").assertDoesNotExist()
     }
 
@@ -437,7 +437,7 @@ class ReadAndEditTest {
         compose.onNode(hasSetTextAction()).assert(hasText("kb:distributed-systems ", substring = true))
         compose.onNode(hasSetTextAction()).performTextInput("type:idea")
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Tyfold desktop app")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Orchard desktop app")).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Business idea scorecard").assertDoesNotExist()
     }
@@ -518,12 +518,12 @@ class ReadAndEditTest {
     fun editingANoteDeletedMeanwhileSaysSoInsteadOfCrashing() {
         compose.openNotes()
         compose.onNodeWithText("ideas").performClick()
-        compose.onNodeWithText("Tyfold desktop app").performClick()
+        compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
         }
         // A sync removed it while it was on screen.
-        File(kb, "ideas/tyfold.md").delete()
+        File(kb, "ideas/orchard.md").delete()
         compose.onNodeWithContentDescription("Edit").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("This note no longer exists", substring = true)).fetchSemanticsNodes().isNotEmpty()
@@ -535,13 +535,13 @@ class ReadAndEditTest {
     fun aConflictThatAppearsWhileEditingStopsTheSave() {
         compose.openNotes()
         compose.onNodeWithText("ideas").performClick()
-        compose.onNodeWithText("Tyfold desktop app").performClick()
+        compose.onNodeWithText("Orchard desktop app").performClick()
         compose.onNodeWithContentDescription("Edit").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Scored with the method below.", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNode(hasText("Scored with the method below.", substring = true))
-            .performTextReplacement(note("Tyfold desktop app", "idea", "Edited while a sync ran."))
+            .performTextReplacement(note("Orchard desktop app", "idea", "Edited while a sync ran."))
         // A sync from Home stopped on a conflict in another note meanwhile.
         conflictInTheIndex()
         compose.onNodeWithContentDescription("Save").performClick()
@@ -549,7 +549,7 @@ class ReadAndEditTest {
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Not saved", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
-        val onDisk = File(kb, "ideas/tyfold.md").readText()
+        val onDisk = File(kb, "ideas/orchard.md").readText()
         assertTrue(onDisk, !onDisk.contains("Edited while a sync ran."))
         // The edit stays on screen, so it is not lost.
         compose.onNode(hasText("Edited while a sync ran.", substring = true)).assertIsDisplayed()
