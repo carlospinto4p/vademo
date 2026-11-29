@@ -8,6 +8,8 @@ import com.cpinto.vademo.data.KbRepository
 import com.cpinto.vademo.data.SettingsRepository
 import com.cpinto.vademo.data.TextZoom
 import com.cpinto.vademo.kb.DiagramFile
+import com.cpinto.vademo.kb.Formula
+import com.cpinto.vademo.kb.Formulas
 import com.cpinto.vademo.kb.Frontmatter
 import com.cpinto.vademo.kb.FrontmatterParser
 import com.cpinto.vademo.kb.IndexedNote
@@ -23,9 +25,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/** A run of the note's text ready to render, or a diagram it embeds with `![[name]]`. */
+/** A run of the note's text ready to render, a diagram it embeds with `![[name]]`, or a `$$` formula block. */
 sealed interface NoteBlock {
-    data class Text(val markdown: String) : NoteBlock
+    /** [formulas] are drawn where [Formulas.mark] left their marks. */
+    data class Text(val markdown: String, val formulas: List<Formula>) : NoteBlock
+    data class Math(val tex: String) : NoteBlock
     /** [file] is null when the knowledge base has no diagram named [name]. */
     data class Diagram(val name: String, val file: DiagramFile?) : NoteBlock
 }
@@ -82,7 +86,11 @@ class NoteViewModel @Inject constructor(
             val parsed = FrontmatterParser.parse(file.readText())
             val blocks = WikiLinks.parts(parsed.body).map { part ->
                 when (part) {
-                    is WikiLinks.NotePart.Markdown -> NoteBlock.Text(WikiLinks.toMarkdown(part.text))
+                    is WikiLinks.NotePart.Markdown -> {
+                        val (marked, formulas) = Formulas.mark(part.text)
+                        NoteBlock.Text(WikiLinks.toMarkdown(marked), formulas)
+                    }
+                    is WikiLinks.NotePart.Formula -> NoteBlock.Math(part.tex)
                     is WikiLinks.NotePart.Embed -> NoteBlock.Diagram(
                         part.name,
                         kb.diagramFile(part.name)?.takeIf { it.isFile }?.let(::readDiagram),
