@@ -12,7 +12,7 @@ class DiagramTest {
     @TempDir
     lateinit var root: File
 
-    /** The example in tyfold's `docs/GRAPH-PANE.md`, "The file". */
+    /** The example in `docs/graph-format.md`, "The file". */
     private val example = """
         {
           "version": 1,
@@ -31,7 +31,7 @@ class DiagramTest {
     """.trimIndent()
 
     @Test
-    fun `reads tyfold's example file`() {
+    fun `reads the format's example file`() {
         val d = Diagram.parse(example)
         assertEquals("Payments architecture", d.title)
         assertEquals(DiagramNode.Kind.GROUP, d.nodes[0].kind)
@@ -49,13 +49,13 @@ class DiagramTest {
     }
 
     @Test
-    fun `keys and words from a newer tyfold are skipped, not fatal`() {
+    fun `keys and words from a newer writer are skipped, not fatal`() {
         val d = Diagram.parse("""{ "theme": "x", "nodes": [{ "id": "a", "status": "archived", "glow": true }] }""")
         assertNull(d.nodes.single().status)
     }
 
     @Test
-    fun `legend colours follow tyfold's order of hues`() {
+    fun `legend colours follow the format's order of hues`() {
         val d = Diagram.parse("""{ "legend": [{ "id": "a", "label": "A" }, { "id": "b", "label": "B" }] }""")
         assertEquals(225f, d.hueOf("a"))
         assertEquals(315f, d.hueOf("b"))

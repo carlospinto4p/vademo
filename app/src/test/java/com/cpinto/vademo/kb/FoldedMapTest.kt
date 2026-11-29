@@ -19,7 +19,7 @@ class FoldedMapTest {
     private val notes = listOf(
         note("index.md", "Home"),
         note("ideas/ideas.md", "Ideas"),
-        note("ideas/tyfold.md", "Tyfold"),
+        note("ideas/orchard.md", "Orchard"),
         note("ideas/scorecard.md", "Scorecard"),
         note("markets/saas.md", "SaaS"),
         note("sources/src-report.md", "A report", type = "source"),
@@ -32,10 +32,10 @@ class FoldedMapTest {
         notes,
         listOf(
             link("index.md", "ideas/ideas.md"),
-            link("ideas/ideas.md", "ideas/tyfold.md"),
-            link("ideas/tyfold.md", "markets/saas.md"),
+            link("ideas/ideas.md", "ideas/orchard.md"),
+            link("ideas/orchard.md", "markets/saas.md"),
             link("ideas/scorecard.md", "markets/saas.md"),
-            link("ideas/tyfold.md", "sources/src-report.md"),
+            link("ideas/orchard.md", "sources/src-report.md"),
         ),
     )
 
@@ -59,11 +59,11 @@ class FoldedMapTest {
     @Test
     fun `an open topic is drawn note by note, its hub large`() {
         val map = FoldedMap.of(graph, open = setOf("ideas"), sources = false)
-        assertEquals(listOf("Home", "Ideas", "Tyfold", "Scorecard", "markets"), map.boxes.map { it.title })
+        assertEquals(listOf("Home", "Ideas", "Orchard", "Scorecard", "markets"), map.boxes.map { it.title })
         assertTrue(map.boxes.none { it.folder == "ideas" && it.folded })
         assertEquals(listOf(true, true, false, false, true), map.boxes.map { it.large })
         assertEquals(
-            setOf("Home" to "Ideas", "Ideas" to "Tyfold", "Tyfold" to "markets", "Scorecard" to "markets"),
+            setOf("Home" to "Ideas", "Ideas" to "Orchard", "Orchard" to "markets", "Scorecard" to "markets"),
             map.titleLinks(),
         )
     }
@@ -120,10 +120,10 @@ class FoldedMapTest {
     fun `only the selected box's links are drawn besides the shape`() {
         val map = FoldedMap.of(graph, open = setOf("ideas"), sources = false)
         fun drawn(selected: Int) = map.drawn(selected).map { (a, b) -> map.boxes[a].title to map.boxes[b].title }.toSet()
-        val tyfold = map.boxes.indexOfFirst { it.title == "Tyfold" }
+        val orchard = map.boxes.indexOfFirst { it.title == "Orchard" }
         // The shape: the index and topics among themselves, and each note with its own topic's hub.
-        assertEquals(setOf("Home" to "Ideas", "Ideas" to "Tyfold"), drawn(-1))
-        assertEquals(setOf("Home" to "Ideas", "Ideas" to "Tyfold", "Tyfold" to "markets"), drawn(tyfold))
-        assertEquals(setOf("Ideas", "markets"), map.neighbours(tyfold).map { map.boxes[it].title }.toSet())
+        assertEquals(setOf("Home" to "Ideas", "Ideas" to "Orchard"), drawn(-1))
+        assertEquals(setOf("Home" to "Ideas", "Ideas" to "Orchard", "Orchard" to "markets"), drawn(orchard))
+        assertEquals(setOf("Ideas", "markets"), map.neighbours(orchard).map { map.boxes[it].title }.toSet())
     }
 }

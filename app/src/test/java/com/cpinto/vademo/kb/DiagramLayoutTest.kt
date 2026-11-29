@@ -80,7 +80,7 @@ class DiagramLayoutTest {
     }
 
     @Test
-    fun `an empty group keeps tyfold's default size`() {
+    fun `an empty group keeps the format's default size`() {
         val empty = place(nested).boxes.getValue("empty")
         assertEquals(320.0, empty.width)
         assertEquals(200.0, empty.height)
@@ -136,7 +136,7 @@ class DiagramLayoutTest {
 
     @Test
     fun `an arrow leaving a group is not laid out over a box ahead of it in the group`() {
-        // Without tyfold's `clearRays`, `d` sits centred under `b` and `c`, right on b's way out to `x`.
+        // Without `clearRays`, `d` sits centred under `b` and `c`, right on b's way out to `x`.
         val d = diagram(
             """{ "direction": "TB",
                  "nodes": [

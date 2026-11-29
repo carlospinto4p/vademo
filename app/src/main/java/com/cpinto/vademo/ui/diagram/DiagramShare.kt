@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * tyfold's Export on a phone: instead of a save dialog, Android's share
+ * Export on a phone: instead of a save dialog, Android's share
  * sheet, so the diagram can go to a chat, an email, a file manager or Drive.
  */
 internal object DiagramShare {

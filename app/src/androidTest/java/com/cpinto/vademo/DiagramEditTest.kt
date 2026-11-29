@@ -40,7 +40,7 @@ class DiagramEditTest {
     val compose = createEmptyComposeRule()
 
     private lateinit var kb: File
-    private val diagram get() = File(kb, ".tyfold-graphs/flow.json")
+    private val diagram get() = File(kb, ".graphs/flow.json")
     private var scenario: ActivityScenario<MainActivity>? = null
 
     private fun flow(client: String) =
@@ -109,7 +109,7 @@ class DiagramEditTest {
         compose.onNodeWithContentDescription("Undo").performClick()
         waitForFile { "\"label\": \"Client\"" in it }
         val text = diagram.readText()
-        // Written as tyfold writes: two-space indent and a final newline.
+        // Written in the format's layout: two-space indent and a final newline.
         assertTrue(text, text.startsWith("{\n  \"version\": 1,") && text.endsWith("}\n"))
     }
 
@@ -173,7 +173,7 @@ class DiagramEditTest {
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("This diagram has no boxes yet", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
-        val created = File(kb, ".tyfold-graphs/write-path.json").readText()
+        val created = File(kb, ".graphs/write-path.json").readText()
         assertTrue(created, "\"title\": \"Write path\"" in created && "\"direction\": \"TB\"" in created)
     }
 

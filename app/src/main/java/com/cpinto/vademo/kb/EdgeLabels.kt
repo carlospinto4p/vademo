@@ -14,8 +14,8 @@ import kotlin.math.min
  * no free spot anywhere along the arrow it goes where it covers least.
  *
  * Labels are placed in the file's order, so an earlier arrow's label keeps its
- * place and a later one moves. tyfold does not move labels; this is vademo's own,
- * for a phone's small screen.
+ * place and a later one moves. Other editors may leave labels where they fall; this
+ * is vademo's own, for a phone's small screen.
  */
 object EdgeLabels {
 

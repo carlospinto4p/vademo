@@ -160,7 +160,7 @@ effort. Paths are under `app/src/main/java/com/cpinto/vademo/ui/`.
 
 ### 2026.11.15 (editing diagrams on the phone, v0.7.0)
 
-Asked for on 2026-11-15: "everything tyfold has", in three versions:
+Asked for on 2026-11-15: everything a desktop diagram editor has, in three versions:
 v0.7.0 (editing), v0.8.0 (files, selecting, dragging, clipboard) and
 v0.9.0 (export). What is left is checking each on a phone.
 
@@ -168,7 +168,7 @@ v0.9.0 (export). What is left is checking each on a phone.
   press a box (the actions sheet opens), edit its name, connect it to
   another box, tap the new arrow's handle and label it, undo twice, then
   Sync and check the change on GitHub as a one-line diff in the
-  `.tyfold-graphs/` file. Device tests cover these taps, not real fingers.
+  `.graphs/` file. Device tests cover these taps, not real fingers.
 - [ ] **[manual]** Check v0.8.0 on the phone: New diagram on the Diagrams
   list; in a diagram, Select a box, tap two more, drag one of them (all
   three move); Copy, open another diagram, Paste; Tidy; Delete diagram.

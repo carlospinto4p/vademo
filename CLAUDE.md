@@ -57,9 +57,9 @@ For README screenshots, Android's demo mode gives a clean status bar:
   its backlinks and orphans, in memory only; `NoteIndexCache` keeps one per
   knowledge base until a note file changes), the map of notes (`NoteGraph`,
   built from the index, and
-  `GraphLayout`, which places its boxes), and diagrams in tyfold's graph
-  format (`Diagram`, `DiagramLayout`, `EdgeRoute`, which bends an arrow
-  round a box in its way, `EdgeLabels`, which slides an arrow's label off
+  `GraphLayout`, which places its boxes), and diagrams in the graph
+  format (`docs/graph-format.md`; `Diagram`, `DiagramLayout`, `EdgeRoute`,
+  which bends an arrow round a box in its way, `EdgeLabels`, which slides an arrow's label off
   boxes and other labels, and `DiagramDocument`, which edits one).
   Unit-tested on the JVM.
 - `git/GitSync.kt` — clone, commit, merge, push and conflict handling on
@@ -82,18 +82,23 @@ For README screenshots, Android's demo mode gives a clean status bar:
   blocked for that knowledge base until the user chooses.
 - **First download goes to `<name>.downloading` and is renamed when
   complete**, so an interrupted clone never looks like a finished one.
-- **Diagram files are tyfold's format, read leniently.** tyfold owns the
-  format (its `docs/GRAPH-PANE.md`, "The file") and refuses unknown keys
-  when writing; vademo's reader skips unknown keys and words instead of
-  failing, so a newer tyfold does not stop an older vademo. `DiagramLayout` follows tyfold's
-  `src/lib/graph/canvas/layout.ts` and `EdgeRoute` its `edgeRoute.ts`;
-  keep the two drawing the same file alike. One part is vademo's own for
-  now: `EdgeRoute` routes an arrow that runs backwards round boxes, which
-  tyfold leaves straight; when tyfold does it too, follow tyfold's. Also
-  vademo's own: `EdgeLabels` slides a label along its arrow when it would
-  cover a box or another label; tyfold leaves labels where they fall. Edits go through `DiagramDocument`, which works on the file's own
-  JSON so unknown keys survive, writes keys in tyfold's order, and never
-  adds a `position` (tyfold keeps dragged places off the file).
+- **Diagram files are the graph format, read leniently.** The format is
+  in `docs/graph-format.md`; writers refuse unknown keys, while vademo's
+  reader skips unknown keys and words instead of failing, so a newer
+  writer does not stop an older vademo. A desktop editor draws the same
+  files, so keep `DiagramLayout` and `EdgeRoute` drawing them as it does.
+  Two parts are vademo's own: `EdgeRoute` routes an arrow that runs
+  backwards round boxes, and `EdgeLabels` slides a label along its arrow
+  when it would cover a box or another label. Edits go through
+  `DiagramDocument`, which works on the file's own JSON so unknown keys
+  survive, writes keys in the format's order, and never adds a `position`
+  (dragged places stay off the file).
+- **Diagrams live in `.graphs/`, and no other editor is named here.**
+  vademo is public and the desktop editor that shares the format is not:
+  in code, tests, docs and the changelog, say "the graph format",
+  "another editor" or "a desktop editor", never its name or its source
+  paths. The folder was renamed from the editor's own in v0.30.0, so
+  vademo no longer reads that one.
 - **Nothing app-private goes inside a knowledge base's folder.** Sync
   stages every file there (`git add .` in `GitSync`), so anything written
   into the clone is pushed to GitHub. Write into a clone with

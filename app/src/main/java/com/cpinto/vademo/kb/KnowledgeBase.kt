@@ -42,8 +42,7 @@ class KnowledgeBase(val root: File) {
 
     /**
      * The note a diagram box's `ref` path names: a path from the repository
-     * root, or a bare note name found in any folder, as tyfold finds a bare
-     * file name anywhere in the project. Null when it names no note.
+     * root, or a bare note name found in any folder. Null when it names no note.
      *
      * A bare name is looked up in [notes], so resolving many refs can walk
      * the repository once and pass the result in.
@@ -86,7 +85,7 @@ class KnowledgeBase(val root: File) {
         require(isInside(root, it)) { "$relativePath is outside ${root.name}" }
     }
 
-    /** The folder diagrams live in, `.tyfold-graphs/`. It may not exist yet. */
+    /** The folder diagrams live in, `.graphs/`. It may not exist yet. */
     val diagramFolder: File get() = File(root, Diagram.FOLDER)
 
     /**

@@ -101,7 +101,7 @@ class KnowledgeBaseTest {
 
     @Test
     fun `diagramFile is a json file in the diagrams folder`() {
-        assertEquals(File(root, ".tyfold-graphs/price-to-model.json"), KnowledgeBase(root).diagramFile("price-to-model"))
+        assertEquals(File(root, ".graphs/price-to-model.json"), KnowledgeBase(root).diagramFile("price-to-model"))
     }
 
     @Test
@@ -155,7 +155,7 @@ class KnowledgeBaseTest {
 
     @Test
     fun `a diagram linked to a file outside is not opened`() {
-        link(".tyfold-graphs/secret.json", File(outside(), "secret.json"))
+        link(".graphs/secret.json", File(outside(), "secret.json"))
         assertNull(KnowledgeBase(root).diagramFile("secret"))
         assertEquals(emptyList<DiagramFile>(), diagramsIn(root))
     }
@@ -174,11 +174,11 @@ class KnowledgeBaseTest {
 
     @Test
     fun `fileAt gives the file at a path inside the knowledge base`() {
-        note("ideas/tyfold.md", "Tyfold")
+        note("ideas/orchard.md", "Orchard")
         val kb = KnowledgeBase(root)
-        assertEquals(File(root, "ideas/tyfold.md"), kb.fileAt("ideas/tyfold.md"))
+        assertEquals(File(root, "ideas/orchard.md"), kb.fileAt("ideas/orchard.md"))
         // A ../ that comes back inside is still inside.
-        assertEquals(File(root, "ideas/../ideas/tyfold.md"), kb.fileAt("ideas/../ideas/tyfold.md"))
+        assertEquals(File(root, "ideas/../ideas/orchard.md"), kb.fileAt("ideas/../ideas/orchard.md"))
     }
 
     @Test
@@ -206,8 +206,8 @@ class KnowledgeBaseTest {
 
     @Test
     fun `relative paths use forward slashes`() {
-        note("ideas/tyfold.md", "Tyfold")
+        note("ideas/orchard.md", "Orchard")
         val kb = KnowledgeBase(root)
-        assertEquals("ideas/tyfold.md", kb.relativePath(File(root, "ideas/tyfold.md")))
+        assertEquals("ideas/orchard.md", kb.relativePath(File(root, "ideas/orchard.md")))
     }
 }

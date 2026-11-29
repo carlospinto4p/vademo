@@ -36,11 +36,10 @@ data class NodeFields(
  *
  * Working on the JSON rather than on [Diagram] keeps whatever an edit does not
  * touch exactly as it was, including keys this version of vademo does not
- * know, such as ones a newer tyfold writes. The edits are tyfold's canvas
- * edits (`src/lib/graph/canvas/graphEdits.ts` and `graphClip.ts` in that
- * repository); [problems] is its check (`validate` in `src-tauri/src/graph.rs`),
- * with the same sentences. Positions are never added: tyfold keeps where a box
- * was dragged off the file, and so does vademo.
+ * know, such as ones a newer writer adds. [problems] is the format's check
+ * (`docs/graph-format.md`, "What makes a file invalid"), in the same sentences
+ * other editors use. Positions are never added: where a box was dragged is
+ * kept off the file.
  */
 class DiagramDocument private constructor(val json: JsonObject) {
 
@@ -50,7 +49,7 @@ class DiagramDocument private constructor(val json: JsonObject) {
     private val edges: List<JsonObject> get() = json["edges"]?.jsonArray?.map { it.jsonObject }.orEmpty()
     private val legend: List<JsonObject> get() = json["legend"]?.jsonArray?.map { it.jsonObject }.orEmpty()
 
-    /** The file's text as tyfold writes it: keys in its order, two-space indent, a final newline. */
+    /** The file's text in the format's layout: keys in its order, two-space indent, a final newline. */
     fun toText(): String = PRETTY.encodeToString(JsonObject.serializer(), normalized()) + "\n"
 
     override fun equals(other: Any?) = other is DiagramDocument && other.json == json
@@ -105,8 +104,8 @@ class DiagramDocument private constructor(val json: JsonObject) {
     }
 
     /**
-     * Removes [ids]; a group goes with everything inside it, as tyfold's
-     * Delete does, and every arrow to or from what went goes too.
+     * Removes [ids]; a group goes with everything inside it, and every
+     * arrow to or from what went goes too.
      */
     fun removeNodes(ids: Set<String>): DiagramDocument {
         val gone = nodes.map { it.id }.filter { id -> ids.any { within(id, it) } }.toSet()
@@ -118,7 +117,7 @@ class DiagramDocument private constructor(val json: JsonObject) {
      * Puts [ids] inside [group], or at the top level when null. A box cannot
      * go into itself or into a group inside it; those are left where they are.
      * A position the file held is dropped, because it was relative to the old
-     * group (tyfold's rule, `docs/GRAPH-PANE.md`, "Where the boxes sit").
+     * group (`docs/graph-format.md`, "Where the boxes sit").
      */
     fun moveToGroup(ids: Set<String>, group: String?): DiagramDocument {
         if (group != null && !isGroup(group)) return this
@@ -201,7 +200,7 @@ class DiagramDocument private constructor(val json: JsonObject) {
 
     /**
      * Adds an entry for [label] and returns its id: the label's words joined by
-     * `-`, then a number when taken (tyfold's `freeEntryId`). Null when the
+     * `-`, then a number when taken. Null when the
      * label is blank or the legend already has [Diagram.LEGEND_HUES] entries.
      */
     fun addLegendEntry(label: String): Pair<DiagramDocument, String>? {
@@ -231,7 +230,7 @@ class DiagramDocument private constructor(val json: JsonObject) {
     // ---- cut, copy, paste, duplicate ---------------------------------------
 
     /**
-     * What a copy of [ids] holds, as tyfold's Copy: the boxes, everything
+     * What a copy of [ids] holds: the boxes, everything
      * inside a copied group, and the arrows with both ends among them. Null
      * when none of [ids] is in the diagram.
      */
@@ -243,11 +242,11 @@ class DiagramDocument private constructor(val json: JsonObject) {
         return DiagramClip(taken, arrows)
     }
 
-    /** tyfold's Cut: what [copy] holds, and the diagram without it. */
+    /** Cut: what [copy] holds, and the diagram without it. */
     fun cut(ids: Set<String>): Pair<DiagramDocument, DiagramClip>? = copy(ids)?.let { removeNodes(ids) to it }
 
     /**
-     * Adds what [clip] holds, as tyfold's Paste. A box or arrow keeps its id
+     * Paste: adds what [clip] holds. A box or arrow keeps its id
      * when this diagram has none like it, so a cut and a paste move it, into
      * another diagram too; otherwise it gets a free one. A copy goes into the
      * group its original was in when this diagram has that group, else to the
@@ -296,12 +295,12 @@ class DiagramDocument private constructor(val json: JsonObject) {
         return withNodes(nodes + pasted).withEdges(edges + arrows) to top
     }
 
-    /** tyfold's Duplicate: a copy of [ids] pasted into the same diagram. */
+    /** Duplicate: a copy of [ids] pasted into the same diagram. */
     fun duplicate(ids: Set<String>): Pair<DiagramDocument, Set<String>>? = copy(ids)?.let { paste(it) }
 
     // ---- the check --------------------------------------------------------
 
-    /** What is wrong with the file, in tyfold's words; empty when it is well-formed. */
+    /** What is wrong with the file, in the format's words; empty when it is well-formed. */
     fun problems(): List<String> {
         val errors = mutableListOf<String>()
         val version = json["version"]?.jsonPrimitive?.intOrNull ?: 1
@@ -390,9 +389,9 @@ class DiagramDocument private constructor(val json: JsonObject) {
     private fun withEdges(list: List<JsonObject>) = with("edges", JsonArray(list))
 
     /**
-     * Keys in the order tyfold's types declare them, unknown keys after, and
-     * edges without an id given one (tyfold's `normalize`), so a file written
-     * here and then by tyfold differs only where something changed.
+     * Keys in the format's order, unknown keys after, and edges without an id
+     * given one, so a file written here and then by another editor differs
+     * only where something changed.
      */
     private fun normalized(): JsonObject {
         val named = edges.filter { it.id.isNotEmpty() }.map { it.id }.toMutableSet()
@@ -436,7 +435,7 @@ class DiagramDocument private constructor(val json: JsonObject) {
          */
         fun parse(text: String) = DiagramDocument(Json.parseToJsonElement(text).jsonObject).also { it.diagram }
 
-        /** A new, empty diagram, as tyfold's New ▸ Graph makes one. */
+        /** A new, empty diagram. */
         fun new(title: String, direction: Diagram.Direction = Diagram.Direction.LR) = DiagramDocument(
             buildJsonObject {
                 put("version", JsonPrimitive(1))
@@ -447,7 +446,7 @@ class DiagramDocument private constructor(val json: JsonObject) {
             },
         )
 
-        /** `<prefix>-<n>` for the smallest n not taken, as tyfold's `freeId` does. */
+        /** `<prefix>-<n>` for the smallest n not taken. */
         fun freeId(taken: Collection<String>, prefix: String): String {
             val set = taken.toSet()
             return generateSequence(1) { it + 1 }.map { "$prefix-$it" }.first { it !in set }

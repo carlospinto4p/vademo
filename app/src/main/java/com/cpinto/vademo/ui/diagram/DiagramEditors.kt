@@ -83,7 +83,7 @@ internal fun DiagramDialogs(dialog: DiagramDialog, viewModel: DiagramViewModel, 
             title = "Status",
             options = listOf<DiagramNode.Status?>(null) + DiagramNode.Status.entries,
             label = { it?.name?.lowercase() ?: "None" },
-            // Ticked only when every box shares it, as tyfold's selection menu does.
+            // Ticked only when every box shares it.
             selected = dialog.ids.map { doc.fieldsOf(it)?.status }.distinct().singleOrNull(),
             onDismiss = close,
         ) { status ->
@@ -220,7 +220,7 @@ private fun ActionsSheet(id: String, doc: DiagramDocument, viewModel: DiagramVie
     }
 }
 
-/** `path` or `path:line`, as tyfold's editor reads the linked-file field. */
+/** `path` or `path:line`, the linked-file field's two forms. */
 internal fun parseRef(text: String): Ref? {
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return null
@@ -254,7 +254,7 @@ private fun NodeEditor(fields: NodeFields, isGroup: Boolean, onDismiss: () -> Un
                     folder,
                     { folder = it },
                     label = { Text("Folder where its work is done") },
-                    supportingText = { Text("tyfold shows the session working there.") },
+                    supportingText = { Text("Such as a worktree, for a desktop editor to open.") },
                     singleLine = true,
                 )
             }
@@ -310,7 +310,7 @@ private fun LegendDot(colour: Color) {
     Box(Modifier.padding(start = 8.dp).size(12.dp).background(colour, CircleShape))
 }
 
-/** The legend's entries to choose from, plus a field to add one, as tyfold's "New category…". */
+/** The legend's entries to choose from, plus a field to add one. */
 @Composable
 private fun CategoryChooser(ids: Set<String>, doc: DiagramDocument, viewModel: DiagramViewModel, close: () -> Unit) {
     val diagram = doc.diagram
@@ -430,7 +430,7 @@ private fun EdgeEditor(edge: DiagramEdge, doc: DiagramDocument, viewModel: Diagr
 /**
  * Renames, removes and adds legend entries, applied together as one undo step
  * when saved. Removing an entry takes its colour off every box, and the
- * entries after it move to the earlier colours, as in tyfold.
+ * entries after it move to the earlier colours.
  */
 @Composable
 private fun LegendEditor(doc: DiagramDocument, viewModel: DiagramViewModel, close: () -> Unit) {

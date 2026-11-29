@@ -18,12 +18,12 @@ rationale lives in the docs or ADRs it cites.
    work shipped by v0.18.0 (Health tab v0.17.0, saved searches v0.18.0).
    New notes from templates shipped in v0.19.0.
 3. **Diagrams**: shown since v0.6.0, edited on the phone since v0.7.0, in
-   tyfold's format so agents (with tyfold's graph tool) and the phone
-   write the same files. By v0.10.0 the phone does what tyfold's diagram
-   pane does, arrows kept off and bent round other boxes included, except
-   links from a box to a terminal session, which need tyfold's desktop.
-   Since v0.11.0 it also routes an arrow running backwards round boxes,
-   which tyfold does not yet (filed in tyfold's own backlog). The phone
+   the graph format (`docs/graph-format.md`) so agents and the phone
+   write the same files. By v0.10.0 the phone does what a desktop diagram
+   editor does, arrows kept off and bent round other boxes included, except
+   links from a box to a terminal session, which need a desktop.
+   Since v0.11.0 it also routes an arrow running backwards round boxes.
+   The phone
    checks are in backlog 2026.11.15 (diagrams, and editing diagrams on
    the phone).
 

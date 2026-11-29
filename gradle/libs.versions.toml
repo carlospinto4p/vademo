@@ -21,7 +21,7 @@ datastore = "1.2.1"
 # 7.x Java 17, neither of which Android's runtime fully provides.
 jgit = "5.13.5.202508271544-r"
 
-# Diagram files (tyfold's graph format)
+# Diagram files (the graph format)
 serializationJson = "1.13.0"
 
 # Markdown rendering

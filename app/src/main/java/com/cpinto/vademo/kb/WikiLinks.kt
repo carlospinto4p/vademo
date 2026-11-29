@@ -11,7 +11,7 @@ import java.net.URLEncoder
  * scheme, which the app intercepts. Links inside inline code or fenced code
  * blocks are left alone, because notes and rules quote the syntax itself.
  *
- * `![[name]]` shows the diagram `.tyfold-graphs/<name>.json` in the note, as
+ * `![[name]]` shows the diagram `.graphs/<name>.json` in the note, as
  * the knowledge bases' rules say ("Diagrams" in `.claude/rules/knowledge-base.md`).
  * It is not a link to a note. On a line of its own it becomes a [NotePart.Embed]
  * (see [parts]); inside a sentence it becomes a link on [DIAGRAM_SCHEME].

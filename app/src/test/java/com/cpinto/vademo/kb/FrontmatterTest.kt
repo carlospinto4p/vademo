@@ -11,7 +11,7 @@ class FrontmatterTest {
 
     private val note = """
         ---
-        title: Tyfold — a paid desktop app
+        title: Orchard — a paid desktop app
         type: idea
         status: draft         # draft | reviewed | outdated
         tags: [ideas, software, "developer-tools"]
@@ -19,7 +19,7 @@ class FrontmatterTest {
         updated: 2026-09-15
         ---
 
-        # Tyfold
+        # Orchard
 
         Body text.
     """.trimIndent()
@@ -27,7 +27,7 @@ class FrontmatterTest {
     @Test
     fun `reads the fields the knowledge bases use`() {
         val front = FrontmatterParser.parse(note).frontmatter!!
-        assertEquals("Tyfold — a paid desktop app", front.title)
+        assertEquals("Orchard — a paid desktop app", front.title)
         assertEquals("idea", front.type)
         assertEquals("draft", front.status)
         assertEquals(listOf("ideas", "software", "developer-tools"), front.tags)
@@ -36,7 +36,7 @@ class FrontmatterTest {
 
     @Test
     fun `body starts after the closing fence`() {
-        assertEquals("# Tyfold\n\nBody text.", FrontmatterParser.parse(note).body)
+        assertEquals("# Orchard\n\nBody text.", FrontmatterParser.parse(note).body)
     }
 
     @Test
