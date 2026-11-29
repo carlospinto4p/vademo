@@ -1,5 +1,23 @@
 # vademo Backlog
 
+### 2026.11.29 (formulas, v0.31.0)
+
+- [ ] **[manual]** Check formulas on the phone with v0.31.0 installed: in a
+  note you can spare write `$|x|_p$` in a sentence and
+  `$$\sum_{n=1}^{\infty} \frac{1}{n^2}$$` on a line of its own. Both are
+  drawn, in light and dark, and grow with the pinch text zoom.
+- [ ] Three device tests fail on `main` at v0.30.0, every time, on the
+  Pixel 8 API 36 emulator (found 2026-11-29, with other work using much of
+  the CPU): `ReadAndEditTest.openANoteFromTheMap` (line 284),
+  `ReadAndEditTest.showANoteOnTheMapThenOpenANeighbour` (line 307) and
+  `DiagramEditTest.deleteADiagram` (line 234), each waiting 5 s for a text
+  that never shows. Cause not looked into. MED, effort S.
+- [ ] Two prices on one line with a link or bold text between them may show
+  its markdown signs: the renderer reads `$10 [a](b) $` as maths and shows
+  the source (`INLINE_MATH` in its `AnnotatedStringKtx.kt`, 0.45.0). Read
+  in its code, not tried. Escaping the signs `Formulas.mark` leaves behind
+  may be enough. LOW, effort S.
+
 ### 2026.11.22 (UX review: open on a picture, readable diagrams)
 
 Asked for on 2026-11-22: "when opening the application, I would like to

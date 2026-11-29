@@ -1,6 +1,21 @@
 ## Changelog - vademo
 
 
+### v0.31.0 - 29th November 2026
+
+- Notes show formulas: `$...$` on one line, and `$$...$$` on one line or as
+  a block on lines of its own. Prices such as `$5 to $10` stay text.
+  - Added `kb/Formulas.kt`: finds the formulas in a note.
+  - Added `ui/note/NoteFormula.kt`: draws them, in paragraphs, tables and
+    as blocks, described aloud by TalkBack.
+  - Updated `kb/WikiLinks.kt`: `parts` cuts a note at its formula blocks.
+- Added `io.github.huarangmeng:latex-renderer` and `latex-fonts-katex`
+  (1.8.0, MIT), which draw formulas in Compose.
+- Added tests:
+  - `FormulasTest`: 6 tests.
+  - `NoteFormulaTest`: 1 device test.
+
+
 ### v0.30.0 - 29th November 2026
 
 - Diagrams now live in a knowledge base's `.graphs/` folder; the folder

@@ -52,6 +52,7 @@ For README screenshots, Android's demo mode gives a clean status bar:
 ## Architecture
 
 - `kb/` — pure Kotlin, no Android: frontmatter, `[[link]]` rewriting,
+  telling `$formulas$` from prices (`Formulas`),
   starting a note from a template (`NoteTemplate`),
   folder and note indexing (`NoteIndex`, every note read in one pass with
   its backlinks and orphans, in memory only; `NoteIndexCache` keeps one per

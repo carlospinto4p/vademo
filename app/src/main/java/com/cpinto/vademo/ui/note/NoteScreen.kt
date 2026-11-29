@@ -52,7 +52,6 @@ import com.cpinto.vademo.kb.WikiLinks
 import com.cpinto.vademo.ui.BackForward
 import com.cpinto.vademo.ui.diagram.DiagramCard
 import com.mikepenz.markdown.compose.components.markdownComponents
-import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.elements.MarkdownCheckBox
 import com.mikepenz.markdown.m3.markdownTypography
 import kotlinx.coroutines.launch
@@ -206,8 +205,10 @@ fun NoteScreen(
                         when (block) {
                             is NoteBlock.Diagram ->
                                 DiagramCard(block.name, block.file) { onOpenDiagram(viewModel.kbName, block.name) }
-                            is NoteBlock.Text -> Markdown(
-                                content = block.markdown,
+                            is NoteBlock.Math -> FormulaBlock(block.tex)
+                            is NoteBlock.Text -> MarkdownWithFormulas(
+                                markdown = block.markdown,
+                                formulas = block.formulas,
                                 typography = typography,
                                 components = components,
                                 modifier = Modifier.fillMaxWidth(),

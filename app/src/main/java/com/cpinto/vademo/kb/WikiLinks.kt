@@ -24,10 +24,11 @@ object WikiLinks {
     private val LINK = Regex("""(?<!!)\[\[([^\]|#\n]+)(?:#[^\]|\n]*)?(?:\|([^\]\n]+))?]]""")
     private val EMBED = Regex("""!\[\[([^\]|#\n]+)(?:\|([^\]\n]+))?]]""")
 
-    /** A note's body cut at the lines that only embed a diagram. */
+    /** A note's body cut at the lines that only embed a diagram, and at its formula blocks. */
     sealed interface NotePart {
         data class Markdown(val text: String) : NotePart
         data class Embed(val name: String) : NotePart
+        data class Formula(val tex: String) : NotePart
     }
 
     fun parts(text: String): List<NotePart> {
@@ -38,15 +39,23 @@ object WikiLinks {
             run.clear()
         }
         var inFence = false
-        for (line in text.lines()) {
+        val lines = text.lines()
+        var i = 0
+        while (i < lines.size) {
+            val line = lines[i]
             if (line.trimStart().startsWith("```")) inFence = !inFence
             val embed = if (inFence) null else EMBED.matchEntire(line.trim())
+            val formula = if (inFence) null else Formulas.blockAt(lines, i)
             if (embed != null) {
                 flush()
                 out += NotePart.Embed(embed.groupValues[1].trim())
+            } else if (formula != null) {
+                flush()
+                out += NotePart.Formula(formula.first)
             } else {
                 run += line
             }
+            i += formula?.second ?: 1
         }
         flush()
         return out
@@ -75,7 +84,7 @@ object WikiLinks {
     }
 
     /** Applies [transform] to every part of [text] outside fenced and inline code. */
-    private fun mapProse(text: String, transform: (String) -> String): String {
+    internal fun mapProse(text: String, transform: (String) -> String): String {
         val out = StringBuilder()
         var inFence = false
         text.lines().forEachIndexed { index, line ->

@@ -16,8 +16,8 @@ android {
         applicationId = "com.cpinto.vademo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 102
-        versionName = "0.30.0"
+        versionCode = 103
+        versionName = "0.31.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -102,6 +102,9 @@ dependencies {
     implementation(libs.jgit)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.markdown.renderer.m3)
+    implementation(libs.latex.renderer)
+    // Not referenced in code: the renderer finds these fonts at run time and draws in the phone's font without them.
+    implementation(libs.latex.fonts.katex)
 
     testImplementation(libs.junit5)
     testRuntimeOnly(libs.junit5.launcher)
