@@ -1,6 +1,11 @@
 ## Changelog - vademo
 
 
+### v0.31.1 - 1st December 2026
+
+- Rotated changelog: archived 3 entries to `changelog/2026.md`.
+
+
 ### v0.31.0 - 29th November 2026
 
 - Notes show formulas: `$...$` on one line, and `$$...$$` on one line or as
@@ -404,61 +409,3 @@
 - Added `CardFit` in `ui/diagram/DiagramCard.kt`: the card's scale, place,
   height and cut edges, apart from Compose.
 - Added `CardFitTest`: 5 tests of small, readable, wide and tall diagrams.
-
-
-### v0.23.0 - 22nd November 2026
-
-- Diagrams and the map of notes open at a size that can be read. A
-  drawing too big to show whole used to be shrunk to fit, down to 35 %,
-  which put its 11 sp labels near 4 sp; it now opens whole only when that
-  keeps it at 85 % or larger, and otherwise at 85 % where it starts: the
-  top left of a left-to-right diagram, the top of a top-to-bottom one,
-  the middle of the map.
-- `ui/graph/PanZoom.kt`:
-  - Added a Show all button at the bottom right, which turns into Zoom to
-    read once all is shown. It appears only when the whole drawing is too
-    small to read.
-  - Added double tap: to full size round the tap, and from there back out
-    to the whole drawing. Both glide over 300 ms; a drag or pinch stops
-    the glide.
-  - The framing is now read only while drawing, so a drag recomposes
-    nothing.
-- Added `ui/graph/Viewport.kt`: `Framing`, `StartAt` and the zoom
-  arithmetic, apart from Compose.
-- Added `ViewportTest`: 11 tests of the opening scale and place, Show
-  all, zooming round a point, double tap and gliding.
-
-
-### v0.22.0 - 22nd November 2026
-
-- Settings lists the knowledge bases as rows instead of one text box of
-  addresses: each shows its name, its owner (or host) and, once GitHub
-  has been asked, whether it is private or public, with a button to
-  remove it.
-- Added "On your GitHub" to Settings: with a token, every repository it
-  can reach whose name starts with `kb-`, public and private, owned,
-  shared or in an organisation, each with an Add button. It is asked
-  when Settings opens with a saved token, and again with the refresh
-  button; a new token is asked about only when "List my kb- repositories"
-  is tapped. One whose name matches a listed knowledge base cannot be
-  added.
-- Added "Add by address", which takes `owner/name`, `github.com/owner/name`
-  or any HTTPS clone address, and says at once why one is refused (not
-  HTTPS, an SSH address, already listed, or ending in a listed name)
-  instead of at the next sync. Save adds an address left typed in it.
-- Added to `data/`:
-  - `KbAddress`: a clone address read into host, owner and name, with a
-    key shared by every spelling of one repository.
-  - `GitHubRepoFinder`: GitHub's `GET /user/repos`, every page, kept to
-    `kb-` names.
-  - `GitHubRepo`, `RepoSearch`, `HttpAnswer` and `HttpGet`.
-- Tests:
-  - `KbAddressTest`: 8 tests of reading, refusing and comparing addresses.
-  - `GitHubRepoFinderTest`: 7 tests of filtering, paging and each failure.
-  - `ReadAndEditTest`: the same-name refusal now goes through the add
-    field, and adding and removing rows is saved.
-
-
-### v0.21.2 - 19th November 2026
-
-- Rotated changelog: archived 44 entries to `changelog/2026.md`.
