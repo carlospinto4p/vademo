@@ -1,6 +1,14 @@
 ## Changelog - vademo
 
 
+### v0.31.4 - 12th December 2026
+
+- Updated `.claude/rules/committing.md`: the post-change step now says to
+  update the `docs/` page when user-facing behaviour changed, with
+  `README.md` kept as a short overview that links to those pages. It
+  replaces "Update README.md".
+
+
 ### v0.31.3 - 12th December 2026
 
 - Updated `.claude/skills/rotate-changelog/SKILL.md` from the registry:
