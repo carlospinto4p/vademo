@@ -20,7 +20,7 @@ Rotation is fully automated by `headless_rotate_changelog.py`. For
 each project over 30 entries it archives the overflow to
 `changelog/YYYY.md`, bumps the patch version, prepends a rotation
 changelog entry, commits, and pushes. The entry goes through the
-`rotate_changelog._assemble` normalizer, so blank-line spacing is
+`programme.rotation.CHANGELOG.assemble` normalizer, so blank-line spacing is
 always correct — **do not hand-edit the changelog or bump the
 version yourself**. Hand-inserting that entry was the source of the
 2026-06-13 corruption (a single blank line before the next header

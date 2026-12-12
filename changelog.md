@@ -1,6 +1,13 @@
 ## Changelog - vademo
 
 
+### v0.31.3 - 12th December 2026
+
+- Updated `.claude/skills/rotate-changelog/SKILL.md` from the registry:
+  it names the normalizer `programme.rotation.CHANGELOG.assemble`, which
+  replaced `rotate_changelog._assemble`.
+
+
 ### v0.31.2 - 12th December 2026
 
 - Fixed two rules after the registry's rule audit:
