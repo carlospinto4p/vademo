@@ -30,7 +30,8 @@ After making significant changes, proactively update the version and changelog a
 - Removing features or changing default behavior
 
 **Files to update:**
-1. `pyproject.toml` - Update the `version` field
+1. `app/build.gradle.kts` - Update `versionName`, and raise `versionCode`
+   by one, or the phone will not install the new build over the old one
 2. `changelog.md` - Add entry at the top following the format below
 
 **Changelog format:**

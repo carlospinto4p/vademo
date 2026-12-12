@@ -6,9 +6,9 @@ following situations:
 
 ## When to Suggest
 
-1. **Every 6-7 versions released**: Same cadence as
-   `/refactor`, `/optimize`, and `/improvements` — a UX
-   pass fits alongside these reviews.
+1. **When the backlog drains**: the same trigger as
+   `/scan`, `/improvements` and `/prune`, when open items
+   drop below 5. Do not track a separate version count.
 
 2. **During long sessions**: When wrapping up a session
    with multiple UI changes, suggest a UX pass before
@@ -30,7 +30,6 @@ following situations:
   together, all accessibility issues together)
 - After each UX proposal, add the items to `backlog.md`
   under a new section with the current date as the title
-  (see `.claude/rules/backlog.md` for format)
 
 ## What to Review
 

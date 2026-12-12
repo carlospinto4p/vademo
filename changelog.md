@@ -1,6 +1,18 @@
 ## Changelog - vademo
 
 
+### v0.31.2 - 12th December 2026
+
+- Fixed two rules after the registry's rule audit:
+  - `.claude/rules/review-ux-android.md`: suggests a UX pass when the
+    backlog drops below 5 open items, instead of every 6-7 versions
+    alongside `/refactor` and `/optimize`, which this repo does not have.
+    No longer cites a missing `.claude/rules/backlog.md`.
+  - `.claude/rules/versioning.md`: the version lives in
+    `app/build.gradle.kts` (`versionName` and `versionCode`), not in a
+    `pyproject.toml`.
+
+
 ### v0.31.1 - 1st December 2026
 
 - Rotated changelog: archived 3 entries to `changelog/2026.md`.
