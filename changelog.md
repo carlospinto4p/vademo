@@ -1,6 +1,17 @@
 ## Changelog - vademo
 
 
+### v0.31.6 - 13th December 2026
+
+- Updated the changelog pre-commit guards:
+  - `.pre-commit-scripts/check_changelog_headers.sh`: deleting one copy
+    of a version entry that appears twice in the staged changelogs no
+    longer counts as overwriting it.
+  - `.pre-commit-scripts/check_version_changelog.sh`: also checks a
+    version bump in the root `CMakeLists.txt`.
+  - `scripts/changelog-add.sh`: updated to the current version.
+
+
 ### v0.31.5 - 13th December 2026
 
 - Rotated changelog: archived 4 entries to `changelog/2026.md`.
