@@ -1,6 +1,11 @@
 ## Changelog - vademo
 
 
+### v0.31.7 - 16th December 2026
+
+- Rotated changelog: archived 2 entries to `changelog/2026.md`.
+
+
 ### v0.31.6 - 13th December 2026
 
 - Updated the changelog pre-commit guards:
@@ -352,32 +357,3 @@
 - Added `NoteIndex.noteAt`; `KbViewModel.loadRecent` drops notes that no
   longer exist.
 - Tests: `RecentNotesTest`, 3 tests.
-
-
-### v0.27.0 - 23rd November 2026
-
-- A note shows "Links to" above "Linked from": the notes it links to,
-  each once, in the order first linked. Above its type and tags, "In …"
-  names the topic hub it sits under (the index for a hub) and opens it.
-- Added `NoteIndex.linksTo` and `NoteIndex.hubOf`; `NoteState` has
-  `linksTo` and `hub`, filled in with `linkedFrom`.
-- `NoteScreen`'s two lists are one `NoteLinks` composable.
-- Tests: `NoteIndexTest`, 2 tests for `linksTo` and `hubOf`.
-
-
-### v0.26.0 - 23rd November 2026
-
-- The map of notes starts as the knowledge base's shape instead of every
-  note at once: `index.md` and one large box per topic folder with its
-  note count, linked where their notes link. Tapping a topic opens it in
-  place, a note or an open topic's hub opens the note, and a long press
-  folds the topic again. The Every note chip opens or folds them all, and
-  Sources shows the source notes, hidden at first.
-- Added `kb/FoldedMap.kt`: `FoldedMap.of` and `MapBox`.
-- `GraphNote` has the note's `type` and `isSource`.
-- `GraphViewModel` keeps the open topics and lays the map out again on
-  each change; `GraphScreen` draws large boxes for the index, hubs and
-  folded topics and opens each new picture afresh.
-- Tests:
-  - `FoldedMapTest`: 4 tests.
-  - `ReadAndEditTest.openANoteFromTheMap` opens a topic first.
