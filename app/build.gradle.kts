@@ -16,8 +16,8 @@ android {
         applicationId = "com.cpinto.vademo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 111
-        versionName = "0.31.8"
+        versionCode = 112
+        versionName = "0.31.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

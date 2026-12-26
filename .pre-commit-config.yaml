@@ -26,11 +26,3 @@ repos:
         # Only files pre-commit classifies as text — real binaries (images,
         # fonts) legitimately contain NUL and must not be flagged.
         types: [text]
-  - repo: local
-    hooks:
-      - id: warn-unstaged-claude
-        name: Unstaged .claude/ changes
-        entry: python .pre-commit-scripts/check_unstaged_claude.py
-        language: system
-        pass_filenames: false
-        always_run: true
