@@ -1,6 +1,11 @@
 ## Changelog - vademo
 
 
+### v0.31.10 - 28th December 2026
+
+- Rotated changelog: archived 3 entries to `changelog/2026.md`.
+
+
 ### v0.31.9 - 26th December 2026
 
 - Removed the `warn-unstaged-claude` pre-commit check and its script. It never
@@ -335,42 +340,3 @@
   from it.
 - Tests: `PaletteTest`, 6 tests: text 4.5:1 on every tint, stripes,
   status borders and folder colours 3:1, every 5° of hue, light and dark.
-
-
-### v0.29.1 - 23rd November 2026
-
-- The map of notes, a diagram and the list of diagrams show a spinner
-  while they are read and laid out, instead of a blank screen. Now that a
-  picture is a knowledge base's first screen, that blank was the first
-  thing seen.
-- Added `Loading` in `ui/graph/PanZoom.kt`.
-
-
-### v0.29.0 - 23rd November 2026
-
-- Show on map, a button on a note's top bar, opens a map of that note and
-  the notes up to two links from it, every one drawn, centred on the note
-  and titled "Around …". Tapping one opens it.
-- Added `NoteGraph.around` and `Viewport.openingAt`; `PanZoom` takes a
-  `focus` point to open centred on.
-- `GraphViewModel` reads a `focus` from the new `map/{kb}?focus={path}`
-  route; `GraphScreen` draws that note's box in the primary colour and
-  hides the chips there.
-- Tests:
-  - `NoteGraphTest`: `around`.
-  - `ViewportTest`: `openingAt`.
-  - `ReadAndEditTest.showANoteOnTheMapThenOpenANeighbour`.
-
-
-### v0.28.0 - 23rd November 2026
-
-- A "Continue reading" strip above a knowledge base's tab bar lists the
-  last five notes opened there, newest first, each one tap from opening
-  again. The Recent tab sorts by `updated`, when a note was written, not
-  when it was read.
-- Added `data/RecentNotes.kt`, kept per knowledge base in the settings by
-  `SettingsRepository.recentNotes` and `noteOpened`, which
-  `NoteViewModel.load` calls.
-- Added `NoteIndex.noteAt`; `KbViewModel.loadRecent` drops notes that no
-  longer exist.
-- Tests: `RecentNotesTest`, 3 tests.
