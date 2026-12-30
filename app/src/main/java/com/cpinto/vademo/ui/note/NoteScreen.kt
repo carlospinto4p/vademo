@@ -56,7 +56,10 @@ import com.mikepenz.markdown.m3.elements.MarkdownCheckBox
 import com.mikepenz.markdown.m3.markdownTypography
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class
+)
 @Composable
 fun NoteScreen(
     onBack: () -> Unit,
@@ -69,7 +72,7 @@ fun NoteScreen(
     /** True once when coming back from the editor after a save, until [onSavedShown]. */
     saved: Boolean = false,
     onSavedShown: () -> Unit = {},
-    viewModel: NoteViewModel = hiltViewModel(),
+    viewModel: NoteViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val textScale by viewModel.textScale.collectAsStateWithLifecycle()
@@ -92,11 +95,19 @@ fun NoteScreen(
                 val diagram = WikiLinks.diagramOf(uri)
                 when {
                     diagram != null -> onOpenDiagram(viewModel.kbName, diagram)
+
                     target == null -> {
                         // openUri throws when no app takes the link, so a bad link would close the app.
-                        val opened = WikiLinks.opensOutside(uri) && runCatching { external.openUri(uri) }.isSuccess
-                        if (!opened) scope.launch { snackbar.showSnackbar("Can't open this link: $uri") }
+                        val opened =
+                            WikiLinks.opensOutside(uri) &&
+                                runCatching { external.openUri(uri) }.isSuccess
+                        if (!opened) {
+                            scope.launch {
+                                snackbar.showSnackbar("Can't open this link: $uri")
+                            }
+                        }
                     }
+
                     else -> scope.launch {
                         val found = viewModel.resolve(target)
                         if (found != null) {
@@ -127,9 +138,9 @@ fun NoteScreen(
                             Icon(Icons.Filled.Edit, contentDescription = "Edit")
                         }
                     }
-                },
+                }
             )
-        },
+        }
     ) { padding ->
         // Scaling the font scale and not the density reflows the text to the
         // screen's width, so zooming in never means panning sideways to read
@@ -146,11 +157,20 @@ fun NoteScreen(
                     .verticalScroll(rememberScrollState())
                     .pinchTextZoom(onZoom = viewModel::zoomBy, onZoomEnd = viewModel::saveTextScale)
                     .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (state.missing) {
-                    Text("This note no longer exists. It may have been renamed or deleted on GitHub.")
-                    Button(onClick = { onOpenFolder(viewModel.kbName, viewModel.path.substringBeforeLast('/', "")) }) {
+                    Text(
+                        "This note no longer exists. It may have been renamed or deleted on GitHub."
+                    )
+                    Button(
+                        onClick = {
+                            onOpenFolder(
+                                viewModel.kbName,
+                                viewModel.path.substringBeforeLast('/', "")
+                            )
+                        }
+                    ) {
                         Text("Open its folder")
                     }
                     return@Column
@@ -159,9 +179,13 @@ fun NoteScreen(
                     // Up to the topic without Back or search, whichever way this note was reached.
                     TextButton(
                         onClick = { onOpenNote(viewModel.kbName, hub.path) },
-                        contentPadding = PaddingValues(horizontal = 4.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp)
                     ) {
-                        Icon(Icons.Outlined.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            Icons.Outlined.Folder,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
                         Spacer(Modifier.width(6.dp))
                         Text("In ${hub.title}")
                     }
@@ -170,11 +194,14 @@ fun NoteScreen(
                     // Each chip searches this knowledge base for the notes sharing it.
                     val filters = listOfNotNull(
                         front.type?.let { it to "type:$it" },
-                        front.status?.let { it to "status:$it" },
+                        front.status?.let { it to "status:$it" }
                     ) + front.tags.map { it to "tag:$it" }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         filters.forEach { (label, filter) ->
-                            AssistChip(onClick = { onSearch(viewModel.kbName, filter) }, label = { Text(label) })
+                            AssistChip(
+                                onClick = { onSearch(viewModel.kbName, filter) },
+                                label = { Text(label) }
+                            )
                         }
                     }
                     front.updated?.let {
@@ -193,25 +220,31 @@ fun NoteScreen(
                         h3 = type.titleMedium,
                         h4 = type.titleSmall,
                         h5 = type.titleSmall,
-                        h6 = type.titleSmall,
+                        h6 = type.titleSmall
                     )
                     val components = remember {
                         markdownComponents(
-                            checkbox = { MarkdownCheckBox(it.content, it.node, it.typography.text) },
-                            table = { NoteTable(it) },
+                            checkbox = {
+                                MarkdownCheckBox(it.content, it.node, it.typography.text)
+                            },
+                            table = { NoteTable(it) }
                         )
                     }
                     for (block in state.blocks) {
                         when (block) {
                             is NoteBlock.Diagram ->
-                                DiagramCard(block.name, block.file) { onOpenDiagram(viewModel.kbName, block.name) }
+                                DiagramCard(block.name, block.file) {
+                                    onOpenDiagram(viewModel.kbName, block.name)
+                                }
+
                             is NoteBlock.Math -> FormulaBlock(block.tex)
+
                             is NoteBlock.Text -> MarkdownWithFormulas(
                                 markdown = block.markdown,
                                 formulas = block.formulas,
                                 typography = typography,
                                 components = components,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
@@ -234,7 +267,7 @@ private fun NoteLinks(heading: String, notes: List<IndexedNote>, onOpen: (Indexe
             ListItem(
                 modifier = Modifier.clickable { onOpen(note) },
                 headlineContent = { Text(note.title) },
-                supportingContent = note.type?.let { { Text(it) } },
+                supportingContent = note.type?.let { { Text(it) } }
             )
         }
     }

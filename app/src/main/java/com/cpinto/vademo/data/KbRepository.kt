@@ -12,6 +12,9 @@ import com.cpinto.vademo.kb.NoteIndex
 import com.cpinto.vademo.kb.NoteIndexCache
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -22,9 +25,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
 data class KbInfo(
     val name: String,
@@ -33,12 +33,14 @@ data class KbInfo(
     val unsyncedEdits: Int,
     val needsChoice: Boolean,
     /** Set when the local copy exists but git cannot read it. */
-    val problem: String? = null,
+    val problem: String? = null
 )
 
 sealed interface SyncState {
     data object Idle : SyncState
+
     data object Running : SyncState
+
     data class Done(val outcome: SyncOutcome) : SyncState
 }
 
@@ -47,11 +49,11 @@ sealed interface SyncState {
 class KbRepository internal constructor(
     private val root: File,
     // A function rather than the store, so a JVM test needs no Context for the settings.
-    private val currentSettings: suspend () -> Settings,
+    private val currentSettings: suspend () -> Settings
 ) {
     @Inject constructor(
         @ApplicationContext context: Context,
-        settings: Lazy<SettingsRepository>,
+        settings: Lazy<SettingsRepository>
     ) : this(File(context.filesDir, "kb"), { settings.get().current() })
 
     private val _syncStates = MutableStateFlow<Map<String, SyncState>>(emptyMap())
@@ -64,10 +66,29 @@ class KbRepository internal constructor(
             async {
                 val dir = dirFor(url)
                 when (val local = git.inspect(dir)) {
-                    LocalState.Missing -> KbInfo(dir.name, url, cloned = false, unsyncedEdits = 0, needsChoice = false)
-                    is LocalState.Ready -> KbInfo(dir.name, url, cloned = true, local.changes.size, local.merging)
+                    LocalState.Missing -> KbInfo(
+                        dir.name,
+                        url,
+                        cloned = false,
+                        unsyncedEdits = 0,
+                        needsChoice = false
+                    )
+
+                    is LocalState.Ready -> KbInfo(
+                        dir.name,
+                        url,
+                        cloned = true,
+                        local.changes.size,
+                        local.merging
+                    )
+
                     is LocalState.Broken -> KbInfo(
-                        dir.name, url, cloned = false, unsyncedEdits = 0, needsChoice = false, problem = local.message,
+                        dir.name,
+                        url,
+                        cloned = false,
+                        unsyncedEdits = 0,
+                        needsChoice = false,
+                        problem = local.message
                     )
                 }
             }
@@ -83,10 +104,12 @@ class KbRepository internal constructor(
     }
 
     /** Every note of [name] with its links, read again only when a note file changed. */
-    suspend fun index(name: String): NoteIndex = withContext(Dispatchers.IO) { indexes.of(knowledgeBase(name)) }
+    suspend fun index(name: String): NoteIndex =
+        withContext(Dispatchers.IO) { indexes.of(knowledgeBase(name)) }
 
     /** The index of every downloaded knowledge base, in the order of the settings. */
-    suspend fun indexes(): List<NoteIndex> = withContext(Dispatchers.IO) { downloaded().map(indexes::of) }
+    suspend fun indexes(): List<NoteIndex> =
+        withContext(Dispatchers.IO) { downloaded().map(indexes::of) }
 
     /** Whether [name] stopped on a conflict, so editing waits for a choice. Cheaper than [list]. */
     suspend fun needsChoice(name: String): Boolean = withContext(Dispatchers.IO) {
@@ -96,7 +119,9 @@ class KbRepository internal constructor(
     /** The knowledge bases downloaded to this phone, in the order of the settings. */
     suspend fun downloaded(): List<KnowledgeBase> = withContext(Dispatchers.IO) {
         // Only finished downloads, as list() counts them: a folder without .git is not one.
-        currentSettings().repoUrls.map(::dirFor).filter { File(it, ".git").exists() }.map(::KnowledgeBase)
+        currentSettings().repoUrls.map(::dirFor).filter { File(it, ".git").exists() }.map(
+            ::KnowledgeBase
+        )
     }
 
     /**
@@ -141,6 +166,6 @@ class KbRepository internal constructor(
 
     private fun gitSync(current: Settings) = GitSync(
         credentials = current.token.takeIf { it.isNotBlank() }?.let(::GitHubOnlyCredentials),
-        author = Author(current.authorName, current.authorEmail),
+        author = Author(current.authorName, current.authorEmail)
     )
 }

@@ -66,7 +66,7 @@ fun DiagramScreen(
     onSearch: (() -> Unit)? = null,
     /** On a knowledge base's Diagrams tab: an action that lists every diagram. */
     onAllDiagrams: (() -> Unit)? = null,
-    viewModel: DiagramViewModel = hiltViewModel(),
+    viewModel: DiagramViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
@@ -99,72 +99,125 @@ fun DiagramScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            if (state.selected.isNotEmpty()) SelectionBar(state.selected, viewModel, onOpen = { open = it })
-            else MainBar(
-                state,
-                viewModel,
-                onBack,
-                onOpen = { open = it },
-                onShareImage = { exporting = true },
-                onShareMermaid = { state.diagram?.let { DiagramShare.mermaid(context, it) } },
-                onSearch = onSearch,
-                onAllDiagrams = onAllDiagrams,
-            )
-        },
+            if (state.selected.isNotEmpty()) {
+                SelectionBar(state.selected, viewModel, onOpen = { open = it })
+            } else {
+                MainBar(
+                    state,
+                    viewModel,
+                    onBack,
+                    onOpen = { open = it },
+                    onShareImage = { exporting = true },
+                    onShareMermaid = { state.diagram?.let { DiagramShare.mermaid(context, it) } },
+                    onSearch = onSearch,
+                    onAllDiagrams = onAllDiagrams
+                )
+            }
+        }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             val diagram = state.diagram
             when {
-                state.error != null -> Text("This diagram could not be read: ${state.error}", Modifier.padding(16.dp))
-                diagram == null -> Loading()
-                diagram.nodes.isEmpty() -> Text(
-                    if (state.editable) "This diagram has no boxes yet. Add one from the menu at the top right."
-                    else "This diagram has no boxes yet.",
-                    Modifier.padding(16.dp),
+                state.error != null -> Text(
+                    "This diagram could not be read: ${state.error}",
+                    Modifier.padding(16.dp)
                 )
+
+                diagram == null -> Loading()
+
+                diagram.nodes.isEmpty() -> Text(
+                    if (state.editable) {
+                        "This diagram has no boxes yet. Add one from the menu at the top right."
+                    } else {
+                        "This diagram has no boxes yet."
+                    },
+                    Modifier.padding(16.dp)
+                )
+
                 else -> {
                     val places = rememberPlaces(diagram, state.moves)
                     val colours = diagramColours()
                     val openings = LocalNoteOpenings.current
                     val bounds = rememberBoxBounds()
                     // Kept across drag frames, so the boxes that did not move skip recomposing.
-                    val actions = remember(viewModel, onOpenNote, state.editable, exporting, state.connectingFrom, state.selected) {
-                        DiagramActions(
-                            onTap = { id ->
-                                val opens = viewModel.tapOpens
-                                val note = viewModel.tap(id)
-                                when {
-                                    note != null -> {
-                                        // The note grows out of the box tapped.
-                                        openings.from(bounds.of(id))
-                                        onOpenNote(viewModel.kbName, note)
+                    val actions =
+                        remember(
+                            viewModel,
+                            onOpenNote,
+                            state.editable,
+                            exporting,
+                            state.connectingFrom,
+                            state.selected
+                        ) {
+                            DiagramActions(
+                                onTap = { id ->
+                                    val opens = viewModel.tapOpens
+                                    val note = viewModel.tap(id)
+                                    when {
+                                        note != null -> {
+                                            // The note grows out of the box tapped.
+                                            openings.from(bounds.of(id))
+                                            onOpenNote(viewModel.kbName, note)
+                                        }
+
+                                        // A box that is not a note shows all its text, which the drawing may cut short.
+                                        opens -> open = DiagramDialog.Details(id)
                                     }
-                                    // A box that is not a note shows all its text, which the drawing may cut short.
-                                    opens -> open = DiagramDialog.Details(id)
-                                }
-                            },
-                            onLongPress = if (state.editable) { id -> open = DiagramDialog.Actions(id) } else null,
-                            onEdge = if (state.editable && !exporting) { id -> open = DiagramDialog.Edge(id) } else null,
-                            highlighted = state.connectingFrom,
-                            selected = state.selected,
-                            onDrag = viewModel::drag,
-                            onDragEnd = viewModel::dragEnded,
-                            bounds = bounds,
-                        )
-                    }
+                                },
+                                onLongPress = if (state.editable) {
+                                    { id ->
+                                        open = DiagramDialog.Actions(id)
+                                    }
+                                } else {
+                                    null
+                                },
+                                onEdge = if (state.editable &&
+                                    !exporting
+                                ) {
+                                    { id -> open = DiagramDialog.Edge(id) }
+                                } else {
+                                    null
+                                },
+                                highlighted = state.connectingFrom,
+                                selected = state.selected,
+                                onDrag = viewModel::drag,
+                                onDragEnd = viewModel::dragEnded,
+                                bounds = bounds
+                            )
+                        }
                     // Recorded with the format's export margin round it;
                     // the screen draws the recording back at the content's own place.
-                    val recording = if (!exporting) Modifier else Modifier.drawWithContent {
-                        val margin = EXPORT_MARGIN.toPx()
-                        picture.record(size = IntSize((size.width + 2 * margin).toInt(), (size.height + 2 * margin).toInt())) {
-                            drawRect(paper)
-                            translate(margin, margin) { this@drawWithContent.drawContent() }
+                    val recording = if (!exporting) {
+                        Modifier
+                    } else {
+                        Modifier.drawWithContent {
+                            val margin = EXPORT_MARGIN.toPx()
+                            picture.record(
+                                size = IntSize(
+                                    (size.width + 2 * margin).toInt(),
+                                    (size.height + 2 * margin).toInt()
+                                )
+                            ) {
+                                drawRect(paper)
+                                translate(margin, margin) { this@drawWithContent.drawContent() }
+                            }
+                            translate(-margin, -margin) { drawLayer(picture) }
                         }
-                        translate(-margin, -margin) { drawLayer(picture) }
                     }
                     // Opens where the flow starts, when it is too big to read whole.
-                    val start = if (diagram.direction == Diagram.Direction.TB) StartAt.Top else StartAt.TopLeft
-                    PanZoom(places.width.dp, places.height.dp, start = start, contentModifier = recording) {
+                    val start = if (diagram.direction ==
+                        Diagram.Direction.TB
+                    ) {
+                        StartAt.Top
+                    } else {
+                        StartAt.TopLeft
+                    }
+                    PanZoom(
+                        places.width.dp,
+                        places.height.dp,
+                        start = start,
+                        contentModifier = recording
+                    ) {
                         // The picture shared is drawn at its own size, so its lines are too.
                         if (exporting) {
                             CompositionLocalProvider(LocalZoom provides { 1f }) {
@@ -176,9 +229,11 @@ fun DiagramScreen(
                     }
                     if (diagram.legend.isNotEmpty()) {
                         Legend(
-                            diagram.legend.map { it.label to colours.stripe(diagram.hueOf(it.id)!!) },
+                            diagram.legend.map {
+                                it.label to colours.stripe(diagram.hueOf(it.id)!!)
+                            },
                             Modifier.align(Alignment.TopEnd).padding(12.dp),
-                            startOpen = false,
+                            startOpen = false
                         )
                     }
                 }
@@ -188,10 +243,16 @@ fun DiagramScreen(
                     Banner("Tap boxes to add or remove them. Drag a selected box to move them all.")
                 }
                 if (state.connectingFrom != null) {
-                    Banner("Tap the box the arrow goes to.", action = "Cancel", onAction = viewModel::cancelConnecting)
+                    Banner(
+                        "Tap the box the arrow goes to.",
+                        action = "Cancel",
+                        onAction = viewModel::cancelConnecting
+                    )
                 }
                 if (!state.editable && diagram != null) {
-                    Banner("Editing is off until the sync conflict in this knowledge base is resolved.")
+                    Banner(
+                        "Editing is off until the sync conflict in this knowledge base is resolved."
+                    )
                 }
                 if (state.problems.isNotEmpty()) {
                     Banner("Not saved: " + state.problems.joinToString("; "))
@@ -215,7 +276,7 @@ private fun MainBar(
     onShareImage: () -> Unit,
     onShareMermaid: () -> Unit,
     onSearch: (() -> Unit)?,
-    onAllDiagrams: (() -> Unit)?,
+    onAllDiagrams: (() -> Unit)?
 ) {
     var menu by remember { mutableStateOf(false) }
     TopAppBar(
@@ -250,30 +311,46 @@ private fun MainBar(
                     }
                     if (editable) {
                         item("Add box", true) {
-                            viewModel.editReturning { it.addNode(group = false) }?.let { onOpen(DiagramDialog.EditNode(it)) }
+                            viewModel.editReturning { it.addNode(group = false) }?.let {
+                                onOpen(DiagramDialog.EditNode(it))
+                            }
                         }
                         item("Add group", true) {
-                            viewModel.editReturning { it.addNode(group = true) }?.let { onOpen(DiagramDialog.EditNode(it)) }
+                            viewModel.editReturning { it.addNode(group = true) }?.let {
+                                onOpen(DiagramDialog.EditNode(it))
+                            }
                         }
                         item("Paste", state.canPaste, viewModel::paste)
                         item("Legend", true) { onOpen(DiagramDialog.Legend) }
                         item("Title and direction", true) { onOpen(DiagramDialog.Title) }
                     }
-                    item("Tidy (forget where boxes were dragged)", state.moves.isNotEmpty(), viewModel::tidy)
+                    item(
+                        "Tidy (forget where boxes were dragged)",
+                        state.moves.isNotEmpty(),
+                        viewModel::tidy
+                    )
                     item("Share as image", diagram.nodes.isNotEmpty(), onShareImage)
                     item("Share as Mermaid", true, onShareMermaid)
-                    if (editable) item("Delete diagram", true) { onOpen(DiagramDialog.DeleteDiagram) }
+                    if (editable) {
+                        item("Delete diagram", true) {
+                            onOpen(DiagramDialog.DeleteDiagram)
+                        }
+                    }
                     if (onSearch != null) item("Search notes", true, onSearch)
                 }
             }
-        },
+        }
     )
 }
 
 /** The top bar while boxes are selected: what can be done to all of them at once. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SelectionBar(selected: Set<String>, viewModel: DiagramViewModel, onOpen: (DiagramDialog) -> Unit) {
+private fun SelectionBar(
+    selected: Set<String>,
+    viewModel: DiagramViewModel,
+    onOpen: (DiagramDialog) -> Unit
+) {
     var menu by remember { mutableStateOf(false) }
     TopAppBar(
         title = { Text(if (selected.size == 1) "1 selected" else "${selected.size} selected") },
@@ -305,17 +382,22 @@ private fun SelectionBar(selected: Set<String>, viewModel: DiagramViewModel, onO
                     item("Copy") { viewModel.copy(selected) }
                     item("Cut") { viewModel.cut(selected) }
                     item("Duplicate") { viewModel.duplicate(selected) }
-                    item("Delete") { viewModel.editBoxes(selected) { d, ids -> d.removeNodes(ids) } }
+                    item("Delete") {
+                        viewModel.editBoxes(selected) { d, ids -> d.removeNodes(ids) }
+                    }
                 }
             }
-        },
+        }
     )
 }
 
 @Composable
 private fun Banner(text: String, action: String? = null, onAction: () -> Unit = {}) {
     Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.secondaryContainer) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             if (action != null) TextButton(onClick = onAction) { Text(action) }
         }

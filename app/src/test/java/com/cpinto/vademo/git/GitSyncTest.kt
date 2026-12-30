@@ -1,5 +1,7 @@
 package com.cpinto.vademo.git
 
+import java.io.File
+import java.nio.file.Files
 import org.eclipse.jgit.api.Git
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -8,8 +10,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
-import java.nio.file.Files
 
 /**
  * Runs [GitSync] against real repositories: a bare repository stands in for
@@ -23,7 +23,8 @@ class GitSyncTest {
     private lateinit var remoteUrl: String
     private lateinit var computer: File
     private lateinit var phone: File
-    private val sync = GitSync(credentials = null, author = Author("Phone", "phone@example.invalid"))
+    private val sync =
+        GitSync(credentials = null, author = Author("Phone", "phone@example.invalid"))
 
     @BeforeEach
     fun setUp() {
@@ -35,7 +36,8 @@ class GitSyncTest {
         // Cloning an empty repository would name the branch master; the bare
         // repository's HEAD points at main, as GitHub's does.
         Git.init().setInitialBranch("main").setDirectory(computer).call().use { git ->
-            git.remoteAdd().setName("origin").setUri(org.eclipse.jgit.transport.URIish(remoteUrl)).call()
+            git.remoteAdd()
+                .setName("origin").setUri(org.eclipse.jgit.transport.URIish(remoteUrl)).call()
             File(computer, "ideas").mkdirs()
             File(computer, "ideas/orchard.md").writeText("line one\nline two\nline three\n")
             git.add().addFilepattern(".").call()
@@ -54,7 +56,10 @@ class GitSyncTest {
             git.pull().call()
             File(computer, path).writeText(content)
             git.add().addFilepattern(path).call()
-            git.commit().setMessage("note: computer edit").setAuthor("Computer", "c@example.invalid").call()
+            git.commit().setMessage("note: computer edit").setAuthor(
+                "Computer",
+                "c@example.invalid"
+            ).call()
             git.push().call()
         }
     }
@@ -133,7 +138,10 @@ class GitSyncTest {
         val outcome = reader.sync(remoteUrl, phone)
 
         assertInstanceOf(SyncOutcome.Failed::class.java, outcome)
-        assertTrue((outcome as SyncOutcome.Failed).message.contains("name and email"), outcome.message)
+        assertTrue(
+            (outcome as SyncOutcome.Failed).message.contains("name and email"),
+            outcome.message
+        )
         assertEquals(listOf("ideas/orchard.md"), reader.localChanges(phone))
         assertEquals("line one\nline two\nline three\n", computerPulls("ideas/orchard.md"))
     }
@@ -167,7 +175,10 @@ class GitSyncTest {
 
         val outcome = sync.sync(remoteUrl, phone) as SyncOutcome.Synced
 
-        assertEquals(listOf("ideas/new-idea.md", "ideas/orchard.md", "topics/consensus/raft.md"), outcome.committed)
+        assertEquals(
+            listOf("ideas/new-idea.md", "ideas/orchard.md", "topics/consensus/raft.md"),
+            outcome.committed
+        )
         assertTrue(sync.localChanges(phone).isEmpty())
         Git.open(computer).use { it.pull().call() }
         assertTrue(File(computer, "ideas/new-idea.md").isFile)
@@ -183,7 +194,10 @@ class GitSyncTest {
 
         val outcome = sync.sync(remoteUrl, phone) as SyncOutcome.Synced
         assertEquals(1, outcome.pulled)
-        assertEquals("line one CHANGED\nline two\nline three CHANGED\n", computerPulls("ideas/orchard.md"))
+        assertEquals(
+            "line one CHANGED\nline two\nline three CHANGED\n",
+            computerPulls("ideas/orchard.md")
+        )
     }
 
     @Test
@@ -221,7 +235,8 @@ class GitSyncTest {
         File(phone, "ideas/orchard.md").writeText("PHONE\n")
         sync.sync(remoteUrl, phone)
 
-        val outcome = sync.resolve(remoteUrl, phone, mapOf("ideas/orchard.md" to "PHONE and COMPUTER\n"))
+        val outcome =
+            sync.resolve(remoteUrl, phone, mapOf("ideas/orchard.md" to "PHONE and COMPUTER\n"))
 
         assertInstanceOf(SyncOutcome.Synced::class.java, outcome)
         assertFalse(GitSync.isMerging(phone))
@@ -246,7 +261,10 @@ class GitSyncTest {
 
         Git.open(computer).use { git ->
             git.pull().call()
-            assertEquals("note: edit 4 notes from phone", git.log().setMaxCount(1).call().single().fullMessage)
+            assertEquals(
+                "note: edit 4 notes from phone",
+                git.log().setMaxCount(1).call().single().fullMessage
+            )
         }
     }
 
@@ -313,14 +331,17 @@ class GitSyncTest {
         val outcome = sync.sync(remoteUrl, phone)
 
         assertInstanceOf(SyncOutcome.Failed::class.java, outcome)
-        assertTrue((outcome as SyncOutcome.Failed).message.contains("not a downloaded copy"), outcome.message)
+        assertTrue(
+            (outcome as SyncOutcome.Failed).message.contains("not a downloaded copy"),
+            outcome.message
+        )
         assertEquals("not from git\n", File(phone, "notes/kept.md").readText())
         assertEquals(listOf("notes"), phone.list()!!.toList())
         assertFalse(File(tmp, "phone/kb-distributed-systems.downloading").exists())
     }
 
     @Test
-    fun `an address of another repository with the same name is refused, naming the one downloaded`() {
+    fun `another repository with the same name is refused, naming the one downloaded`() {
         sync.sync(remoteUrl, phone)
         val other = File(tmp, "someone-else/kb-distributed-systems.git")
         Git.init().setBare(true).setInitialBranch("main").setDirectory(other).call().close()
@@ -353,14 +374,14 @@ class GitSyncTest {
             "https://github.com/owner/kb-notes/",
             "https://GitHub.com/Owner/KB-Notes.git",
             "git@github.com:owner/kb-notes.git",
-            " https://github.com/owner/kb-notes.git ",
+            " https://github.com/owner/kb-notes.git "
         )) {
             assertTrue(GitSync.sameRepository(canonical, same), same)
         }
         for (other in listOf(
             "https://github.com/someone-else/kb-notes.git",
             "https://gitlab.com/owner/kb-notes.git",
-            "https://github.com/owner/kb-notes-2.git",
+            "https://github.com/owner/kb-notes-2.git"
         )) {
             assertFalse(GitSync.sameRepository(canonical, other), other)
         }
@@ -371,7 +392,10 @@ class GitSyncTest {
         sync.sync(remoteUrl, phone)
         File(phone, "ideas/orchard.md").writeText("edited\n")
 
-        assertEquals(LocalState.Ready(listOf("ideas/orchard.md"), merging = false), sync.inspect(phone))
+        assertEquals(
+            LocalState.Ready(listOf("ideas/orchard.md"), merging = false),
+            sync.inspect(phone)
+        )
     }
 
     @Test
@@ -408,11 +432,17 @@ class GitSyncTest {
             repeat(times) { i ->
                 File(computer, "ideas/race-$i.md").writeText("race $i\n")
                 git.add().addFilepattern("ideas/race-$i.md").call()
-                val commit = git.commit().setMessage("note: race $i").setAuthor("Computer", "c@example.invalid").call()
+                val commit =
+                    git.commit().setMessage("note: race $i").setAuthor(
+                        "Computer",
+                        "c@example.invalid"
+                    ).call()
                 File(queue, "$i").writeText(commit.name + "\n")
             }
             git.push().setRemote("origin").add("main:refs/heads/waiting").call()
-            git.reset().setMode(org.eclipse.jgit.api.ResetCommand.ResetType.HARD).setRef("origin/main").call()
+            git.reset().setMode(org.eclipse.jgit.api.ResetCommand.ResetType.HARD).setRef(
+                "origin/main"
+            ).call()
         }
         val mainRef = File(tmp, "github.git/refs/heads/main")
         File(phone, ".git/hooks").mkdirs()
@@ -425,7 +455,7 @@ class GitSyncTest {
                 [ -n "${'$'}next" ] || exit 0
                 cat "${queue.path}/${'$'}next" > "${mainRef.path}"
                 rm "${queue.path}/${'$'}next"
-                """.trimIndent() + "\n",
+                """.trimIndent() + "\n"
             )
             setExecutable(true)
         }
@@ -472,7 +502,10 @@ class GitSyncTest {
         val outcome = sync.sync(remoteUrl, phone)
 
         assertInstanceOf(SyncOutcome.Failed::class.java, outcome)
-        assertTrue((outcome as SyncOutcome.Failed).message.startsWith("GitHub refused the push"), outcome.message)
+        assertTrue(
+            (outcome as SyncOutcome.Failed).message.startsWith("GitHub refused the push"),
+            outcome.message
+        )
     }
 
     @Test
@@ -480,7 +513,10 @@ class GitSyncTest {
         sync.sync(remoteUrl, phone)
         Git.open(phone).use { it.checkout().setCreateBranch(true).setName("draft").call() }
 
-        assertEquals(SyncOutcome.Failed("GitHub has no branch named draft"), sync.sync(remoteUrl, phone))
+        assertEquals(
+            SyncOutcome.Failed("GitHub has no branch named draft"),
+            sync.sync(remoteUrl, phone)
+        )
     }
 
     @Test
@@ -501,7 +537,8 @@ class GitSyncTest {
         Git.open(computer).use { git ->
             git.pull().call()
             git.rm().addFilepattern("ideas/orchard.md").call()
-            git.commit().setMessage("note: delete").setAuthor("Computer", "c@example.invalid").call()
+            git.commit()
+                .setMessage("note: delete").setAuthor("Computer", "c@example.invalid").call()
             git.push().call()
         }
         File(phone, "ideas/orchard.md").writeText("PHONE\n")
@@ -567,7 +604,10 @@ class GitSyncTest {
     fun `an empty repository still clones`() {
         val empty = File(tmp, "empty.git")
         Git.init().setBare(true).setInitialBranch("main").setDirectory(empty).call().close()
-        assertEquals(SyncOutcome.Synced(cloned = true), sync.sync(empty.toURI().toString(), File(tmp, "phone/kb-empty")))
+        assertEquals(
+            SyncOutcome.Synced(cloned = true),
+            sync.sync(empty.toURI().toString(), File(tmp, "phone/kb-empty"))
+        )
     }
 
     @Test

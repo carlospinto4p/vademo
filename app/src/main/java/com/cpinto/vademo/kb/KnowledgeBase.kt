@@ -7,7 +7,7 @@ data class NoteSummary(
     val name: String,
     val title: String,
     val type: String?,
-    val status: String?,
+    val status: String?
 )
 
 data class Folder(val dir: File, val name: String, val noteCount: Int)
@@ -24,11 +24,10 @@ class KnowledgeBase(val root: File) {
     val index: File? get() = File(root, "index.md").takeIf { it.isFile && isInside(root, it) }
 
     /** Topic folders directly inside [dir], excluding hidden directories and `templates/`. */
-    fun foldersIn(dir: File): List<Folder> =
-        dir.listFiles().orEmpty()
-            .filter { it.isDirectory && isVisible(it) && isInside(root, it) }
-            .map { Folder(it, it.name, noteFiles(it).size) }
-            .sortedBy { it.name }
+    fun foldersIn(dir: File): List<Folder> = dir.listFiles().orEmpty()
+        .filter { it.isDirectory && isVisible(it) && isInside(root, it) }
+        .map { Folder(it, it.name, noteFiles(it).size) }
+        .sortedBy { it.name }
 
     /** Notes directly inside [dir]: its hub note first, then by title. */
     fun notesIn(dir: File): List<NoteSummary> {
@@ -57,11 +56,10 @@ class KnowledgeBase(val root: File) {
     fun allNotes(): Map<String, File> = noteFiles().associateBy { it.nameWithoutExtension }
 
     /** Every `.md` file of the repository, outside hidden folders and `templates/`. */
-    fun noteFiles(): List<File> =
-        root.walkTopDown()
-            .onEnter { it == root || (isVisible(it) && isInside(root, it)) }
-            .filter { it.isFile && it.extension == "md" && isInside(root, it) }
-            .toList()
+    fun noteFiles(): List<File> = root.walkTopDown()
+        .onEnter { it == root || (isVisible(it) && isInside(root, it)) }
+        .filter { it.isFile && it.extension == "md" && isInside(root, it) }
+        .toList()
 
     fun summary(file: File): NoteSummary {
         val front = FrontmatterParser.read(file)
@@ -70,7 +68,7 @@ class KnowledgeBase(val root: File) {
             name = file.nameWithoutExtension,
             title = front?.title ?: file.nameWithoutExtension,
             type = front?.type,
-            status = front?.status,
+            status = front?.status
         )
     }
 
@@ -94,8 +92,11 @@ class KnowledgeBase(val root: File) {
      * GitHub, so a `../` in one must not reach a file outside that folder.
      */
     fun diagramFile(name: String): File? =
-        if (name.isBlank() || '/' in name || '\\' in name || '\u0000' in name) null
-        else File(diagramFolder, "$name.json").takeIf { isInside(root, it) }
+        if (name.isBlank() || '/' in name || '\\' in name || '\u0000' in name) {
+            null
+        } else {
+            File(diagramFolder, "$name.json").takeIf { isInside(root, it) }
+        }
 
     /**
      * Writes [text] to [file] whole (see [writeAtomically]). The temporary
@@ -105,12 +106,13 @@ class KnowledgeBase(val root: File) {
     fun write(file: File, text: String) {
         require(isInside(root, file)) { "${file.path} is outside $name" }
         val scratch = File(root.parentFile, "$name.writing").apply { mkdirs() }
-        file.writeAtomically(File.createTempFile(file.name, ".tmp", scratch)) { it.write(text.toByteArray()) }
+        file.writeAtomically(File.createTempFile(file.name, ".tmp", scratch)) {
+            it.write(text.toByteArray())
+        }
     }
 
     /** The note templates in `templates/`, by name. */
-    fun templates(): List<File> =
-        noteFiles(File(root, NoteTemplate.FOLDER)).sortedBy { it.name }
+    fun templates(): List<File> = noteFiles(File(root, NoteTemplate.FOLDER)).sortedBy { it.name }
 
     /** The hub note's name for [dir], `<topic>/<topic>.md`, or null when it has none. */
     fun hubOf(dir: File): String? = dir.name.takeIf { File(dir, "${dir.name}.md").isFile }

@@ -1,6 +1,7 @@
 package com.cpinto.vademo.data
 
 import com.cpinto.vademo.git.SyncOutcome
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.transport.URIish
@@ -10,7 +11,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
 
 /** [KbRepository] over real repositories in a temporary folder, with the settings held in a field. */
 class KbRepositoryTest {
@@ -20,7 +20,13 @@ class KbRepositoryTest {
 
     private lateinit var root: File
     private lateinit var repository: KbRepository
-    private var settings = Settings(token = "", authorName = "Phone", authorEmail = "phone@example.invalid", repoUrls = emptyList())
+    private var settings =
+        Settings(
+            token = "",
+            authorName = "Phone",
+            authorEmail = "phone@example.invalid",
+            repoUrls = emptyList()
+        )
 
     @BeforeEach
     fun setUp() {
@@ -48,16 +54,27 @@ class KbRepositoryTest {
     }
 
     @Test
-    fun `list shows a knowledge base not downloaded yet, then downloaded with its edits`() = runBlocking {
-        val url = github("owner", "kb-notes")
-        use(url)
-        assertEquals(listOf(KbInfo("kb-notes", url, cloned = false, unsyncedEdits = 0, needsChoice = false)), repository.list())
+    fun `list shows a knowledge base not downloaded yet, then downloaded with its edits`() =
+        runBlocking {
+            val url = github("owner", "kb-notes")
+            use(url)
+            assertEquals(
+                listOf(
+                    KbInfo("kb-notes", url, cloned = false, unsyncedEdits = 0, needsChoice = false)
+                ),
+                repository.list()
+            )
 
-        repository.syncAll()
-        File(root, "kb-notes/note.md").writeText("edited on phone\n")
+            repository.syncAll()
+            File(root, "kb-notes/note.md").writeText("edited on phone\n")
 
-        assertEquals(listOf(KbInfo("kb-notes", url, cloned = true, unsyncedEdits = 1, needsChoice = false)), repository.list())
-    }
+            assertEquals(
+                listOf(
+                    KbInfo("kb-notes", url, cloned = true, unsyncedEdits = 1, needsChoice = false)
+                ),
+                repository.list()
+            )
+        }
 
     @Test
     fun `downloaded lists only folders holding a finished download`() = runBlocking {
@@ -76,12 +93,15 @@ class KbRepositoryTest {
 
         repository.syncAll()
 
-        assertEquals(mapOf("kb-notes" to SyncState.Done(SyncOutcome.Synced(cloned = true))), repository.syncStates.value)
+        assertEquals(
+            mapOf("kb-notes" to SyncState.Done(SyncOutcome.Synced(cloned = true))),
+            repository.syncStates.value
+        )
         assertEquals("first\n", File(root, "kb-notes/note.md").readText())
     }
 
     @Test
-    fun `changing an address to another repository with the same name stops sync and names the old one`() =
+    fun `changing to another repository with the same name stops sync and names the old one`() =
         runBlocking {
             val old = github("owner", "kb-notes", note = "old\n")
             use(old)
@@ -93,7 +113,10 @@ class KbRepositoryTest {
             val state = repository.syncStates.value.getValue("kb-notes") as SyncState.Done
             assertInstanceOf(SyncOutcome.Failed::class.java, state.outcome)
             // JGit stores a file: address as file:///, so look for the path, not the whole address.
-            assertTrue((state.outcome as SyncOutcome.Failed).message.contains("/owner/kb-notes.git"), state.outcome.toString())
+            assertTrue(
+                (state.outcome as SyncOutcome.Failed).message.contains("/owner/kb-notes.git"),
+                state.outcome.toString()
+            )
             assertEquals("old\n", File(root, "kb-notes/note.md").readText())
         }
 
@@ -103,7 +126,7 @@ class KbRepositoryTest {
 
         assertEquals(
             SyncOutcome.Failed("kb-gone is no longer in Settings"),
-            repository.resolve("kb-gone", emptyMap()),
+            repository.resolve("kb-gone", emptyMap())
         )
     }
 }

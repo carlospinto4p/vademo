@@ -54,7 +54,10 @@ class ViewportTest {
 
     @Test
     fun `show all fits the whole drawing, down to the smallest scale`() {
-        assertEquals(Framing(0.25f, 0f, 0f), Viewport.all(4000f, 8000f, 1000f, 2000f, minScale = 0.15f))
+        assertEquals(
+            Framing(0.25f, 0f, 0f),
+            Viewport.all(4000f, 8000f, 1000f, 2000f, minScale = 0.15f)
+        )
         assertEquals(0.15f, Viewport.all(40000f, 80000f, 1000f, 2000f, minScale = 0.15f).scale)
     }
 
@@ -105,7 +108,10 @@ class ViewportTest {
         assertEquals(0f, corner.x, 1e-3f)
         assertEquals(2000f - 8000f * readable, corner.y, 1e-2f)
         // A drawing that fits is centred whatever the note.
-        assertEquals(Framing(1f, 300f, 900f), Viewport.openingAt(400f, 200f, 1000f, 2000f, readable, 0f, 0f))
+        assertEquals(
+            Framing(1f, 300f, 900f),
+            Viewport.openingAt(400f, 200f, 1000f, 2000f, readable, 0f, 0f)
+        )
     }
 
     @Test

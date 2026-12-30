@@ -25,6 +25,11 @@ Package: `com.cpinto.vademo`
 ./gradlew installDebug               # install on a connected device
 ```
 
+`uvx pre-commit run ktlint --all-files` formats and lints the Kotlin code,
+as every commit does for the files it changes. A long line or a name that
+`ktlint` cannot fix stops the commit and is fixed by hand. After a formatting
+that touches many files, run the tests.
+
 Start the emulator headless so it never takes window focus, drawing on
 the real graphics card:
 `~/Android/Sdk/emulator/emulator -avd Pixel_8_API_36 -no-window -no-audio -gpu host`.

@@ -31,7 +31,10 @@ class KbAddressTest {
     @Test
     fun `a host with no scheme gets https`() {
         assertEquals("https://github.com/o/kb-x.git", valid("github.com/o/kb-x").url)
-        assertEquals("https://gitlab.com/group/sub/kb-x.git", valid("gitlab.com/group/sub/kb-x").url)
+        assertEquals(
+            "https://gitlab.com/group/sub/kb-x.git",
+            valid("gitlab.com/group/sub/kb-x").url
+        )
     }
 
     @Test
@@ -48,7 +51,7 @@ class KbAddressTest {
             "https://github.com/O/kb-x.git",
             "https://github.com/o/kb-x",
             "o/KB-x",
-            "github.com/o/kb-x/",
+            "github.com/o/kb-x/"
         ).map { valid(it).key }.toSet()
         assertEquals(1, keys.size)
     }

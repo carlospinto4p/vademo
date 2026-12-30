@@ -4,13 +4,13 @@ import android.content.Context
 import com.cpinto.vademo.kb.Position
 import com.cpinto.vademo.kb.writeAtomically
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 
 /**
  * Where boxes were dragged on this phone, per diagram: offsets in dp from
@@ -21,7 +21,9 @@ import javax.inject.Singleton
 @Singleton
 class DiagramMoves internal constructor(private val root: File) {
 
-    @Inject constructor(@ApplicationContext context: Context) : this(File(context.filesDir, "diagram-moves"))
+    @Inject constructor(@ApplicationContext context: Context) : this(
+        File(context.filesDir, "diagram-moves")
+    )
 
     private val serializer = MapSerializer(String.serializer(), Position.serializer())
 

@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test
 
 class SettingsTest {
 
-    private val empty = Settings(token = "", authorName = "", authorEmail = "", repoUrls = Settings.DEFAULT_REPOS)
+    private val empty =
+        Settings(token = "", authorName = "", authorEmail = "", repoUrls = Settings.DEFAULT_REPOS)
 
     @Test
     fun `the default settings can download the public example with no token`() {
@@ -25,7 +26,7 @@ class SettingsTest {
         val urls = listOf(
             "https://github.com/a/kb-x.git",
             "https://github.com/c/kb-y",
-            "https://github.com/b/kb-x/",
+            "https://github.com/b/kb-x/"
         )
         assertEquals(listOf(listOf(urls[0], urls[2])), Settings.sharedFolders(urls))
         assertEquals("kb-x", Settings.folderName(urls[2]))
@@ -33,7 +34,10 @@ class SettingsTest {
 
     @Test
     fun `addresses with different names share nothing`() {
-        assertEquals(emptyList<List<String>>(), Settings.sharedFolders(Settings.DEFAULT_REPOS + "https://github.com/a/kb-x"))
+        assertEquals(
+            emptyList<List<String>>(),
+            Settings.sharedFolders(Settings.DEFAULT_REPOS + "https://github.com/a/kb-x")
+        )
     }
 
     @Test

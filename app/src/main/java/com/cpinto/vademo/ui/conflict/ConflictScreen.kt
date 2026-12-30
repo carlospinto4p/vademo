@@ -55,13 +55,15 @@ fun ConflictScreen(onDone: () -> Unit, viewModel: ConflictViewModel = hiltViewMo
                     IconButton(onClick = onDone) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                },
+                }
             )
-        },
+        }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(
+                16.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text("These notes were changed on this phone and on GitHub since the last sync.")
             state.files.forEach { file ->
@@ -69,14 +71,14 @@ fun ConflictScreen(onDone: () -> Unit, viewModel: ConflictViewModel = hiltViewMo
                     file = file,
                     choice = state.choices[file.path] ?: Choice(),
                     onChoose = { viewModel.choose(file.path, it) },
-                    onHandText = { viewModel.editByHand(file.path, it) },
+                    onHandText = { viewModel.editByHand(file.path, it) }
                 )
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(
                 onClick = { viewModel.finish(onDone) },
                 enabled = state.complete && !state.working,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             ) { Text(if (state.working) "Syncing…" else "Keep these and sync") }
         }
     }
@@ -87,7 +89,7 @@ private fun FileChoice(
     file: ConflictFile,
     choice: Choice,
     onChoose: (Keep) -> Unit,
-    onHandText: (String) -> Unit,
+    onHandText: (String) -> Unit
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -102,7 +104,7 @@ private fun FileChoice(
                     value = choice.handText,
                     onValueChange = onHandText,
                     textStyle = TextStyle(fontFamily = FontFamily.Monospace),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp)
                 )
             }
         }
@@ -118,7 +120,7 @@ private fun Version(label: String, text: String?) {
         Text(
             text ?: "(deleted)",
             style = TextStyle(fontFamily = FontFamily.Monospace),
-            modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp).verticalScroll(scroll),
+            modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp).verticalScroll(scroll)
         )
         // A long version fades out at the bottom while there is more of it below.
         if (scroll.canScrollForward) {
@@ -127,7 +129,7 @@ private fun Version(label: String, text: String?) {
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .height(40.dp)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, card))),
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, card)))
             )
         }
     }
@@ -137,7 +139,7 @@ private fun Version(label: String, text: String?) {
 private fun Option(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().selectable(selected = selected, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(selected = selected, onClick = null)
         Text(label, Modifier.padding(start = 8.dp))

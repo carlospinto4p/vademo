@@ -42,6 +42,7 @@ object DiagramLayout {
     private val INNER = Spacing(rank = 60.0, node = 28.0)
 
     data class Box(val width: Double, val height: Double)
+
     private data class Spacing(val rank: Double, val node: Double)
 
     /**
@@ -50,32 +51,59 @@ object DiagramLayout {
      * group takes what it holds along, and every group grows to keep holding
      * a box moved past its edge.
      */
-    fun place(diagram: Diagram, nodeSizes: Map<String, Box>, moves: Map<String, Position> = emptyMap()): DiagramPlaces {
+    fun place(
+        diagram: Diagram,
+        nodeSizes: Map<String, Box>,
+        moves: Map<String, Position> = emptyMap()
+    ): DiagramPlaces {
         val nodes = diagram.nodes.distinctBy { it.id }
         if (nodes.isEmpty()) return DiagramPlaces(emptyMap(), 0.0, 0.0)
         val byId = nodes.associateBy { it.id }
         val parentOf = parents(nodes, byId)
         val relative = mutableMapOf<String, Placed>()
         val fromFile = nodes.all { it.position != null }
-        if (fromFile) fileLayout(nodes, parentOf, nodeSizes, relative) else autoLayout(diagram, nodes, parentOf, nodeSizes, relative)
+        if (fromFile) {
+            fileLayout(nodes, parentOf, nodeSizes, relative)
+        } else {
+            autoLayout(
+                diagram,
+                nodes,
+                parentOf,
+                nodeSizes,
+                relative
+            )
+        }
         val placed = absolute(nodes, parentOf, relative)
-        return if (moves.isEmpty()) normalized(placed) else normalized(moved(nodes, parentOf, placed, moves))
+        return if (moves.isEmpty()) {
+            normalized(placed)
+        } else {
+            normalized(
+                moved(nodes, parentOf, placed, moves)
+            )
+        }
     }
 
     private fun moved(
         nodes: List<DiagramNode>,
         parentOf: Map<String, String>,
         placed: Map<String, Placed>,
-        moves: Map<String, Position>,
+        moves: Map<String, Position>
     ): Map<String, Placed> {
         val out = placed.mapValues { (id, p) ->
             var dx = 0.0
             var dy = 0.0
-            for (step in chain(id, parentOf)) moves[step]?.let { dx += it.x; dy += it.y }
+            for (step in chain(id, parentOf)) {
+                moves[step]?.let {
+                    dx += it.x
+                    dy += it.y
+                }
+            }
             p.copy(x = p.x + dx, y = p.y + dy)
         }.toMutableMap()
         // Innermost groups first, so a grown group is held by the group around it.
-        for (group in nodes.filter { it.isGroup }.sortedByDescending { chain(it.id, parentOf).size }) {
+        val innermostFirst =
+            nodes.filter { it.isGroup }.sortedByDescending { chain(it.id, parentOf).size }
+        for (group in innermostFirst) {
             val held = nodes.filter { parentOf[it.id] == group.id }.mapNotNull { out[it.id] }
             if (held.isEmpty()) continue
             val g = out.getValue(group.id)
@@ -93,17 +121,24 @@ object DiagramLayout {
      * parent that is missing, is not a group, or leads back round to the node
      * is ignored, so a mistaken file still draws.
      */
-    private fun parents(nodes: List<DiagramNode>, byId: Map<String, DiagramNode>): Map<String, String> {
+    private fun parents(
+        nodes: List<DiagramNode>,
+        byId: Map<String, DiagramNode>
+    ): Map<String, String> {
         val out = mutableMapOf<String, String>()
         for (node in nodes) {
-            val parent = node.parent?.let(byId::get)?.takeIf { it.isGroup && it.id != node.id } ?: continue
+            val parent =
+                node.parent?.let(byId::get)?.takeIf { it.isGroup && it.id != node.id } ?: continue
             out[node.id] = parent.id
         }
         for (node in nodes) {
             val seen = mutableSetOf(node.id)
             var at = out[node.id]
             while (at != null) {
-                if (!seen.add(at)) { out.remove(node.id); break }
+                if (!seen.add(at)) {
+                    out.remove(node.id)
+                    break
+                }
                 at = out[at]
             }
         }
@@ -117,7 +152,7 @@ object DiagramLayout {
         nodes: List<DiagramNode>,
         parentOf: Map<String, String>,
         nodeSizes: Map<String, Box>,
-        out: MutableMap<String, Placed>,
+        out: MutableMap<String, Placed>
     ) {
         // Deepest first, so a group without a stored size can be sized around what it holds.
         val deepestFirst = nodes.sortedByDescending { chain(it.id, parentOf).size }
@@ -125,11 +160,19 @@ object DiagramLayout {
             val at = node.position!!
             val size = when {
                 node.size != null -> Box(node.size.width, node.size.height)
+
                 !node.isGroup -> nodeSizes[node.id] ?: DEFAULT_NODE
+
                 else -> {
                     val held = nodes.filter { parentOf[it.id] == node.id }.mapNotNull { out[it.id] }
-                    if (held.isEmpty()) EMPTY_GROUP
-                    else Box(held.maxOf { it.x + it.width } + PAD_SIDE, held.maxOf { it.y + it.height } + PAD_BOTTOM)
+                    if (held.isEmpty()) {
+                        EMPTY_GROUP
+                    } else {
+                        Box(
+                            held.maxOf { it.x + it.width } + PAD_SIDE,
+                            held.maxOf { it.y + it.height } + PAD_BOTTOM
+                        )
+                    }
                 }
             }
             out[node.id] = Placed(at.x, at.y, size.width, size.height)
@@ -141,7 +184,7 @@ object DiagramLayout {
         nodes: List<DiagramNode>,
         parentOf: Map<String, String>,
         nodeSizes: Map<String, Box>,
-        out: MutableMap<String, Placed>,
+        out: MutableMap<String, Placed>
     ) {
         val chains = nodes.associate { it.id to chain(it.id, parentOf) }
 
@@ -155,15 +198,22 @@ object DiagramLayout {
             return diagram.edges.mapNotNull { edge ->
                 val source = lift(edge.source) ?: return@mapNotNull null
                 val target = lift(edge.target) ?: return@mapNotNull null
-                if (source == target || source !in members || target !in members) null else source to target
+                if (source == target || source !in members ||
+                    target !in members
+                ) {
+                    null
+                } else {
+                    source to target
+                }
             }.distinct()
         }
 
         val sizes = mutableMapOf<String, Box>()
+
         fun sizeOf(node: DiagramNode) = sizes[node.id] ?: nodeSizes[node.id] ?: DEFAULT_NODE
         val direction = diagram.direction
         val byId = nodes.associateBy { it.id }
-        val edges =diagram.edges.filter { it.source in chains && it.target in chains }
+        val edges = diagram.edges.filter { it.source in chains && it.target in chains }
 
         // Where an arrow's end `id` is in `container`: the box directly inside it
         // that holds the end, and how far across that box the arrow's line is. The
@@ -175,7 +225,11 @@ object DiagramLayout {
             if (i <= 0) return null
             val steps = path.subList(0, i - 1)
             val half = breadth(sizeOf(byId.getValue(id)), direction) / 2
-            return End(path[i - 1], half + steps.sumOf { step -> out[step]?.let { cross(it, direction) } ?: 0.0 }, steps.isNotEmpty())
+            return End(
+                path[i - 1],
+                half + steps.sumOf { step -> out[step]?.let { cross(it, direction) } ?: 0.0 },
+                steps.isNotEmpty()
+            )
         }
 
         // What `rank` cannot see, put right in place, in two steps. An arrow from
@@ -184,7 +238,12 @@ object DiagramLayout {
         // it on another box. Then an arrow with one end outside `container` is
         // kept off the boxes ahead of the end inside ([clearRays]). That step is
         // last, so nothing moves a box back into such an arrow's way.
-        fun settle(container: String?, placed: Map<String, Spot>, boxes: Map<String, Box>, gap: Double) {
+        fun settle(
+            container: String?,
+            placed: Map<String, Spot>,
+            boxes: Map<String, Box>,
+            gap: Double
+        ) {
             if (boxes.isEmpty()) return
             val ends = edges.map { endIn(it.source, container) to endIn(it.target, container) }
             val arrows = mutableMapOf<String, Int>()
@@ -193,7 +252,11 @@ object DiagramLayout {
                 target?.let { arrows.merge(it.member, 1, Int::plus) }
             }
             for ((source, target) in ends) {
-                if (source == null || target == null || source.member == target.member || source.deep == target.deep) continue
+                if (source == null || target == null || source.member == target.member ||
+                    source.deep == target.deep
+                ) {
+                    continue
+                }
                 val (fixed, free) = if (source.deep) source to target else target to source
                 val at = placed[free.member] ?: continue
                 val box = boxes[free.member] ?: continue
@@ -203,7 +266,8 @@ object DiagramLayout {
                 val taken = boxes.any { (other, size) ->
                     val o = placed.getValue(other)
                     other != free.member && beside(o, size, at, box, direction) &&
-                        o.cross < to + breadth(box, direction) + gap && to < o.cross + breadth(size, direction) + gap
+                        o.cross < to + breadth(box, direction) + gap &&
+                        to < o.cross + breadth(size, direction) + gap
                 }
                 if (!taken) at.cross = to
             }
@@ -212,8 +276,12 @@ object DiagramLayout {
 
             val rays = ends.flatMap { (source, target) ->
                 listOfNotNull(
-                    source?.takeIf { target == null && it.member in boxes }?.let { Ray(it.member, it.offset, ahead = true) },
-                    target?.takeIf { source == null && it.member in boxes }?.let { Ray(it.member, it.offset, ahead = false) },
+                    source?.takeIf {
+                        target == null && it.member in boxes
+                    }?.let { Ray(it.member, it.offset, ahead = true) },
+                    target?.takeIf {
+                        source == null && it.member in boxes
+                    }?.let { Ray(it.member, it.offset, ahead = false) }
                 )
             }
             clearRays(placed, boxes, rays, direction, gap)
@@ -223,7 +291,17 @@ object DiagramLayout {
         for (group in groups) {
             val members = nodes.filter { parentOf[it.id] == group.id }
             val boxes = members.associate { it.id to sizeOf(it) }
-            val spots = spots(rank(members.map { it.id }, boxes, linksIn(group.id, boxes.keys), INNER, direction), direction)
+            val spots =
+                spots(
+                    rank(
+                        members.map { it.id },
+                        boxes,
+                        linksIn(group.id, boxes.keys),
+                        INNER,
+                        direction
+                    ),
+                    direction
+                )
             settle(group.id, spots, boxes, INNER.node)
             val placed = spots.mapValues { (_, s) -> s.position(direction) }
             var width = 0.0
@@ -234,13 +312,20 @@ object DiagramLayout {
                 width = maxOf(width, corner.x + box.width)
                 height = maxOf(height, corner.y + box.height)
             }
-            sizes[group.id] = if (members.isEmpty()) EMPTY_GROUP
-            else Box(maxOf(EMPTY_GROUP.width, width + 2 * PAD_SIDE), height + PAD_TOP + PAD_BOTTOM)
+            sizes[group.id] = if (members.isEmpty()) {
+                EMPTY_GROUP
+            } else {
+                Box(maxOf(EMPTY_GROUP.width, width + 2 * PAD_SIDE), height + PAD_TOP + PAD_BOTTOM)
+            }
         }
 
         val top = nodes.filter { it.id !in parentOf }
         val boxes = top.associate { it.id to sizeOf(it) }
-        val spots = spots(rank(top.map { it.id }, boxes, linksIn(null, boxes.keys), OUTER, direction), direction)
+        val spots =
+            spots(
+                rank(top.map { it.id }, boxes, linksIn(null, boxes.keys), OUTER, direction),
+                direction
+            )
         settle(null, spots, boxes, OUTER.node)
         for ((id, box) in boxes) {
             val corner = spots.getValue(id).position(direction)
@@ -250,11 +335,14 @@ object DiagramLayout {
 
     /** A box's corner along the arrows ([main]) and across them ([cross]), moved while settling. */
     private class Spot(var main: Double, var cross: Double) {
-        fun position(direction: Direction) = if (direction == Direction.LR) Position(main, cross) else Position(cross, main)
+        fun position(direction: Direction) =
+            if (direction == Direction.LR) Position(main, cross) else Position(cross, main)
     }
 
     private fun spots(placed: Map<String, Position>, direction: Direction): Map<String, Spot> =
-        placed.mapValues { (_, p) -> if (direction == Direction.LR) Spot(p.x, p.y) else Spot(p.y, p.x) }
+        placed.mapValues { (_, p) ->
+            if (direction == Direction.LR) Spot(p.x, p.y) else Spot(p.y, p.x)
+        }
 
     /** One end of an arrow: the box it is in at this level, and how far across that box its line runs. */
     private class End(val member: String, val offset: Double, val deep: Boolean)
@@ -269,9 +357,14 @@ object DiagramLayout {
     /** How far an arrow's line stays from a box it passes. */
     private const val RAY_MARGIN = 16.0
 
-    private fun length(box: Box, direction: Direction) = if (direction == Direction.LR) box.width else box.height
-    private fun breadth(box: Box, direction: Direction) = if (direction == Direction.LR) box.height else box.width
-    private fun cross(place: Placed, direction: Direction) = if (direction == Direction.LR) place.y else place.x
+    private fun length(box: Box, direction: Direction) =
+        if (direction == Direction.LR) box.width else box.height
+
+    private fun breadth(box: Box, direction: Direction) =
+        if (direction == Direction.LR) box.height else box.width
+
+    private fun cross(place: Placed, direction: Direction) =
+        if (direction == Direction.LR) place.y else place.x
 
     /** Whether two boxes share some of the run along the arrows, so one is beside the other. */
     private fun beside(a: Spot, aBox: Box, b: Spot, bBox: Box, direction: Direction) =
@@ -285,7 +378,13 @@ object DiagramLayout {
      * pushed along. Boxes only ever move one way, so it settles; the pass limit
      * is for a shape that would not.
      */
-    private fun clearRays(placed: Map<String, Spot>, boxes: Map<String, Box>, rays: List<Ray>, direction: Direction, gap: Double) {
+    private fun clearRays(
+        placed: Map<String, Spot>,
+        boxes: Map<String, Box>,
+        rays: List<Ray>,
+        direction: Direction,
+        gap: Double
+    ) {
         if (rays.isEmpty()) return
 
         // The boxes beside `id` along the flow that sat at `was` or further across.
@@ -305,7 +404,9 @@ object DiagramLayout {
             for (other in beyond(id, was)) {
                 val o = placed.getValue(other)
                 val size = boxes.getValue(other)
-                val reached = o.cross < at.cross + breadth(box, direction) + gap && at.cross < o.cross + breadth(size, direction) + gap
+                val reached =
+                    o.cross < at.cross + breadth(box, direction) + gap &&
+                        at.cross < o.cross + breadth(size, direction) + gap
                 if (!reached) continue
                 val from = o.cross
                 o.cross = at.cross + breadth(box, direction) + gap
@@ -321,7 +422,13 @@ object DiagramLayout {
                 val inWay = boxes.filter { (id, size) ->
                     val o = placed.getValue(id)
                     id != ray.member &&
-                        if (ray.ahead) o.main >= at.main + length(box, direction) else o.main + length(size, direction) <= at.main
+                        if (ray.ahead) {
+                            o.main >= at.main + length(box, direction)
+                        } else {
+                            o.main +
+                                length(size, direction) <=
+                                at.main
+                        }
                 }.map { (id, size) ->
                     val o = placed.getValue(id)
                     (o.cross - RAY_MARGIN) to (o.cross + breadth(size, direction) + RAY_MARGIN)
@@ -333,7 +440,13 @@ object DiagramLayout {
                 val was = at.cross
                 at.cross += clear - line
                 for (other in beyond(ray.member, was)) {
-                    at.cross = maxOf(at.cross, placed.getValue(other).cross + breadth(boxes.getValue(other), direction) + gap)
+                    at.cross =
+                        maxOf(
+                            at.cross,
+                            placed.getValue(other).cross +
+                                breadth(boxes.getValue(other), direction) +
+                                gap
+                        )
                 }
                 push(ray.member, was)
                 moved = true
@@ -346,20 +459,23 @@ object DiagramLayout {
     }
 
     /** From places relative to each parent group to places in the whole diagram. */
-    private fun absolute(nodes: List<DiagramNode>, parentOf: Map<String, String>, relative: Map<String, Placed>): Map<String, Placed> =
-        nodes.associate { node ->
-            val own = relative.getValue(node.id)
-            var x = own.x
-            var y = own.y
-            var at = parentOf[node.id]
-            while (at != null) {
-                val parent = relative.getValue(at)
-                x += parent.x
-                y += parent.y
-                at = parentOf[at]
-            }
-            node.id to own.copy(x = x, y = y)
+    private fun absolute(
+        nodes: List<DiagramNode>,
+        parentOf: Map<String, String>,
+        relative: Map<String, Placed>
+    ): Map<String, Placed> = nodes.associate { node ->
+        val own = relative.getValue(node.id)
+        var x = own.x
+        var y = own.y
+        var at = parentOf[node.id]
+        while (at != null) {
+            val parent = relative.getValue(at)
+            x += parent.x
+            y += parent.y
+            at = parentOf[at]
         }
+        node.id to own.copy(x = x, y = y)
+    }
 
     /** Shifted so the diagram starts at 0, 0, with its size. */
     private fun normalized(boxes: Map<String, Placed>): DiagramPlaces {
@@ -369,7 +485,7 @@ object DiagramLayout {
         return DiagramPlaces(
             shifted,
             shifted.values.maxOf { it.x + it.width },
-            shifted.values.maxOf { it.y + it.height },
+            shifted.values.maxOf { it.y + it.height }
         )
     }
 
@@ -386,7 +502,7 @@ object DiagramLayout {
         boxes: Map<String, Box>,
         links: List<Pair<String, String>>,
         spacing: Spacing,
-        direction: Direction,
+        direction: Direction
     ): Map<String, Position> {
         val n = ids.size
         if (n == 0) return emptyMap()
@@ -397,12 +513,18 @@ object DiagramLayout {
         // Break cycles: an edge to a node still on the depth-first path is turned round.
         val state = IntArray(n)
         val dag = mutableListOf<Pair<Int, Int>>()
+
         fun visit(v: Int) {
             state[v] = 1
             for (w in out[v]) {
                 when (state[w]) {
-                    0 -> { dag += v to w; visit(w) }
+                    0 -> {
+                        dag += v to w
+                        visit(w)
+                    }
+
                     1 -> dag += w to v
+
                     else -> dag += v to w
                 }
             }
@@ -415,7 +537,10 @@ object DiagramLayout {
         val layer = IntArray(n)
         val indegree = IntArray(n)
         val next = List(n) { mutableListOf<Int>() }
-        for ((a, b) in edges) { next[a] += b; indegree[b]++ }
+        for ((a, b) in edges) {
+            next[a] += b
+            indegree[b]++
+        }
         val ready = java.util.PriorityQueue<Int>()
         for (v in 0 until n) if (indegree[v] == 0) ready += v
         while (true) {
@@ -442,25 +567,33 @@ object DiagramLayout {
         val down = List(layerOf.size) { mutableListOf<Int>() }
         for (v in up.indices) for (u in up[v]) down[u] += v
 
-        val layers = (0..layerOf.max()).map { l -> layerOf.indices.filter { layerOf[it] == l }.toMutableList() }
+        val layers =
+            (0..layerOf.max()).map { l ->
+                layerOf.indices.filter { layerOf[it] == l }.toMutableList()
+            }
+
         fun positions(): IntArray {
             val pos = IntArray(layerOf.size)
             for (row in layers) row.forEachIndexed { i, v -> pos[v] = i }
             return pos
         }
+
         fun crossings(): Int {
             val pos = positions()
             var count = 0
             for (row in layers.drop(1)) {
                 val pairs = row.flatMap { v -> up[v].map { pos[it] to pos[v] } }
-                for (i in pairs.indices) for (j in i + 1 until pairs.size) {
-                    val (a1, b1) = pairs[i]
-                    val (a2, b2) = pairs[j]
-                    if ((a1 - a2).toLong() * (b1 - b2) < 0) count++
+                for (i in pairs.indices) {
+                    for (j in i + 1 until pairs.size) {
+                        val (a1, b1) = pairs[i]
+                        val (a2, b2) = pairs[j]
+                        if ((a1 - a2).toLong() * (b1 - b2) < 0) count++
+                    }
                 }
             }
             return count
         }
+
         fun sweep(rows: List<MutableList<Int>>, neighbours: List<List<Int>>) {
             for (row in rows) {
                 val pos = positions()
@@ -474,15 +607,27 @@ object DiagramLayout {
         var best = layers.map { it.toList() }
         var fewest = crossings()
         repeat(12) { pass ->
-            if (pass % 2 == 0) sweep(layers.drop(1), up) else sweep(layers.dropLast(1).reversed(), down)
+            if (pass % 2 ==
+                0
+            ) {
+                sweep(layers.drop(1), up)
+            } else {
+                sweep(layers.dropLast(1).reversed(), down)
+            }
             val now = crossings()
-            if (now < fewest) { fewest = now; best = layers.map { it.toList() } }
+            if (now < fewest) {
+                fewest = now
+                best = layers.map { it.toList() }
+            }
         }
 
         val main = { box: Box -> if (direction == Direction.LR) box.width else box.height }
         val cross = { box: Box -> if (direction == Direction.LR) box.height else box.width }
         val sizeOf = { v: Int -> if (v < n) boxes.getValue(ids[v]) else Box(0.0, 0.0) }
-        val rowBreadth = best.map { row -> row.sumOf { cross(sizeOf(it)) } + spacing.node * (row.size - 1).coerceAtLeast(0) }
+        val rowBreadth =
+            best.map { row ->
+                row.sumOf { cross(sizeOf(it)) } + spacing.node * (row.size - 1).coerceAtLeast(0)
+            }
         val widest = rowBreadth.max()
         val result = mutableMapOf<String, Position>()
         var along = 0.0
@@ -493,7 +638,8 @@ object DiagramLayout {
                 val box = sizeOf(v)
                 if (v < n) {
                     val a = along + (length - main(box)) / 2
-                    result[ids[v]] = if (direction == Direction.LR) Position(a, across) else Position(across, a)
+                    result[ids[v]] =
+                        if (direction == Direction.LR) Position(a, across) else Position(across, a)
                 }
                 across += cross(box) + spacing.node
             }

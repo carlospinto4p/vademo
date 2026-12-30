@@ -9,19 +9,22 @@ import com.cpinto.vademo.data.RepoSearch
 import com.cpinto.vademo.data.Settings
 import com.cpinto.vademo.data.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** The token's knowledge bases on GitHub, as far as Settings has asked. */
 sealed interface GitHubList {
     /** Not asked yet for this token. */
     data object NotAsked : GitHubList
+
     data object Loading : GitHubList
+
     data class Shown(val repos: List<GitHubRepo>) : GitHubList
+
     data class Failed(val message: String) : GitHubList
 }
 
@@ -39,13 +42,13 @@ data class SettingsForm(
     val tokenUnreadable: Boolean = false,
     /** Why Save refused the knowledge-base list, shown under it until it changes. */
     val reposError: String? = null,
-    val github: GitHubList = GitHubList.NotAsked,
+    val github: GitHubList = GitHubList.NotAsked
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
-    private val finder: GitHubRepoFinder,
+    private val finder: GitHubRepoFinder
 ) : ViewModel() {
 
     private val _form = MutableStateFlow(SettingsForm())
@@ -63,7 +66,7 @@ class SettingsViewModel @Inject constructor(
                 authorName = current.authorName,
                 authorEmail = current.authorEmail,
                 repos = current.repoUrls,
-                tokenUnreadable = current.tokenUnreadable,
+                tokenUnreadable = current.tokenUnreadable
             )
             if (current.token.isNotBlank()) findOnGitHub()
         }
@@ -77,7 +80,8 @@ class SettingsViewModel @Inject constructor(
         _form.update { it.copy(token = token, github = GitHubList.NotAsked) }
     }
 
-    fun updateNewAddress(text: String) = _form.update { it.copy(newAddress = text, newAddressError = null) }
+    fun updateNewAddress(text: String) =
+        _form.update { it.copy(newAddress = text, newAddressError = null) }
 
     /** Lists the token's `kb-` repositories, public and private. */
     fun findOnGitHub() {
@@ -98,6 +102,7 @@ class SettingsViewModel @Inject constructor(
         val form = _form.value
         val problem = when (val parsed = KbAddress.parse(form.newAddress)) {
             is KbAddress.Parsed.Invalid -> parsed.reason
+
             is KbAddress.Parsed.Valid -> KbAddress.conflict(form.repos, parsed.address) ?: run {
                 add(parsed.address.url)
                 _form.update { it.copy(newAddress = "") }
@@ -109,12 +114,18 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun addFound(repo: GitHubRepo) {
-        if (KbAddress.conflict(_form.value.repos, KbAddress.of(repo.cloneUrl)) == null) add(repo.cloneUrl)
+        if (KbAddress.conflict(_form.value.repos, KbAddress.of(repo.cloneUrl)) ==
+            null
+        ) {
+            add(repo.cloneUrl)
+        }
     }
 
-    fun remove(url: String) = _form.update { form -> form.copy(repos = form.repos - url, reposError = null) }
+    fun remove(url: String) =
+        _form.update { form -> form.copy(repos = form.repos - url, reposError = null) }
 
-    private fun add(url: String) = _form.update { it.copy(repos = it.repos + url, reposError = null) }
+    private fun add(url: String) =
+        _form.update { it.copy(repos = it.repos + url, reposError = null) }
 
     fun save(onSaved: () -> Unit) {
         // An address typed but not added yet is meant to be in the list.
@@ -124,8 +135,9 @@ class SettingsViewModel @Inject constructor(
         if (shared != null) {
             _form.update {
                 it.copy(
-                    reposError = "These end in the same name, ${Settings.folderName(shared.first())}, " +
-                        "and only one can be synced: ${shared.joinToString(", ")}. Keep one.",
+                    reposError =
+                        "These end in the same name, ${Settings.folderName(shared.first())}, " +
+                            "and only one can be synced: ${shared.joinToString(", ")}. Keep one."
                 )
             }
             return
@@ -136,7 +148,7 @@ class SettingsViewModel @Inject constructor(
                     token = form.token,
                     authorName = form.authorName,
                     authorEmail = form.authorEmail,
-                    repoUrls = form.repos,
+                    repoUrls = form.repos
                 )
             )
             onSaved()

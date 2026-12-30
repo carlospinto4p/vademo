@@ -57,11 +57,13 @@ import kotlinx.coroutines.launch
 fun SearchScreen(
     onBack: () -> Unit,
     onOpenNote: (kb: String, path: String) -> Unit,
-    viewModel: SearchViewModel = hiltViewModel(),
+    viewModel: SearchViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var field by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(viewModel.initialQuery, TextRange(viewModel.initialQuery.length)))
+        mutableStateOf(
+            TextFieldValue(viewModel.initialQuery, TextRange(viewModel.initialQuery.length))
+        )
     }
     val focus = remember { FocusRequester() }
     // Opened from a tag or a type, the results are what was asked for, so
@@ -84,7 +86,7 @@ fun SearchScreen(
                 naming = false
                 viewModel.saveQuery(name)
                 scope.launch { snackbar.showSnackbar("Saved as \"$name\"") }
-            },
+            }
         )
     }
 
@@ -99,10 +101,10 @@ fun SearchScreen(
                             Icon(Icons.Outlined.BookmarkAdd, contentDescription = "Save search")
                         }
                     }
-                },
+                }
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(
@@ -111,34 +113,52 @@ fun SearchScreen(
                     field = it
                     viewModel.setQuery(it.text)
                 },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus),
+                modifier = Modifier.fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(
+                        focus
+                    ),
                 placeholder = { Text("Search notes") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = if (field.text.isEmpty()) null else {
+                trailingIcon = if (field.text.isEmpty()) {
+                    null
+                } else {
                     {
                         IconButton(onClick = { search("") }) {
                             Icon(Icons.Filled.Close, contentDescription = "Clear search")
                         }
                     }
                 },
-                singleLine = true,
+                singleLine = true
             )
             when {
-                state.loading -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                state.loading -> LinearProgressIndicator(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                )
+
                 state.offersSaved -> LazyColumn(Modifier.fillMaxSize()) {
                     item(key = "saved") { Heading("Saved searches") }
-                    val pick = { saved: SavedQuery -> search(SavedQueries.applied(saved, viewModel.initialQuery)) }
-                    items(Health.CHECKS, key = { "check:" + it.name }) { SavedRow(it, pick, onDelete = null) }
-                    items(state.saved, key = { "own:" + it.name }) { SavedRow(it, pick, viewModel::deleteQuery) }
+                    val pick = { saved: SavedQuery ->
+                        search(SavedQueries.applied(saved, viewModel.initialQuery))
+                    }
+                    items(Health.CHECKS, key = { "check:" + it.name }) {
+                        SavedRow(it, pick, onDelete = null)
+                    }
+                    items(state.saved, key = { "own:" + it.name }) {
+                        SavedRow(it, pick, viewModel::deleteQuery)
+                    }
                     item(key = "hint") {
                         Hint(
-                            "Words in titles, headings or text, and filters: type:question status:draft tag:raft " +
-                                "updated:>2026-09-01 kb:name folder:inbox links:note is:orphan is:unverified " +
-                                "is:broken is:duplicate. Save a search with the bookmark at the top.",
+                            "Words in titles, headings or text, and filters: type:question " +
+                                "status:draft tag:raft " +
+                                "updated:>2026-09-01 kb:name folder:inbox links:note " +
+                                "is:orphan is:unverified " +
+                                "is:broken is:duplicate. Save a search with the bookmark at the top."
                         )
                     }
                 }
+
                 state.hits.isEmpty() -> Hint("No notes match.")
+
                 else -> LazyColumn(Modifier.fillMaxSize()) {
                     val filters = NoteSearch.parse(state.query).filters
                     val listsBroken = NoteSearch.Filter.Is("broken") in filters
@@ -147,15 +167,19 @@ fun SearchScreen(
                     items(state.hits, key = { it.kb + "/" + it.note.path }) { hit ->
                         ListItem(
                             modifier = Modifier.clickable { onOpenNote(hit.kb, hit.note.path) },
-                            leadingContent = { Icon(Icons.Outlined.Description, contentDescription = null) },
+                            leadingContent = {
+                                Icon(Icons.Outlined.Description, contentDescription = null)
+                            },
                             headlineContent = { Text(hit.note.title) },
                             supportingContent = listOfNotNull(
                                 hit.kb.takeIf { state.showKb },
                                 hit.note.path.takeIf { listsDuplicates },
                                 hit.note.type,
                                 hit.note.status,
-                                ("No note named " + hit.missing.joinToString(", ")).takeIf { listsBroken },
-                            ).takeIf { it.isNotEmpty() }?.let { { Text(it.joinToString(" · ")) } },
+                                ("No note named " + hit.missing.joinToString(", ")).takeIf {
+                                    listsBroken
+                                }
+                            ).takeIf { it.isNotEmpty() }?.let { { Text(it.joinToString(" · ")) } }
                         )
                         HorizontalDivider()
                     }
@@ -167,7 +191,11 @@ fun SearchScreen(
 
 /** A saved search; [onDelete] is null for the Health checks, which are built in. */
 @Composable
-private fun SavedRow(saved: SavedQuery, onPick: (SavedQuery) -> Unit, onDelete: ((String) -> Unit)?) {
+private fun SavedRow(
+    saved: SavedQuery,
+    onPick: (SavedQuery) -> Unit,
+    onDelete: ((String) -> Unit)?
+) {
     ListItem(
         modifier = Modifier.clickable { onPick(saved) },
         leadingContent = { Icon(Icons.Outlined.Bookmark, contentDescription = null) },
@@ -179,7 +207,7 @@ private fun SavedRow(saved: SavedQuery, onPick: (SavedQuery) -> Unit, onDelete: 
                     Icon(Icons.Outlined.Delete, contentDescription = "Delete ${saved.name}")
                 }
             }
-        },
+        }
     )
     HorizontalDivider()
 }
@@ -195,13 +223,15 @@ private fun NameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Name") },
-                singleLine = true,
+                singleLine = true
             )
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name.trim()) }, enabled = name.isNotBlank()) { Text("Save") }
+            TextButton(onClick = { onSave(name.trim()) }, enabled = name.isNotBlank()) {
+                Text("Save")
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
@@ -211,7 +241,7 @@ private fun Heading(text: String) {
         text,
         modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -221,6 +251,6 @@ private fun Hint(text: String) {
         text,
         modifier = Modifier.padding(16.dp),
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }

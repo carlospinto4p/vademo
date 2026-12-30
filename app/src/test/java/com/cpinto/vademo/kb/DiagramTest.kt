@@ -1,11 +1,11 @@
 package com.cpinto.vademo.kb
 
+import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
 
 class DiagramTest {
 
@@ -42,7 +42,10 @@ class DiagramTest {
 
     @Test
     fun `only ids, sources and targets are needed`() {
-        val d = Diagram.parse("""{ "nodes": [{ "id": "a" }, { "id": "b" }], "edges": [{ "source": "a", "target": "b" }] }""")
+        val d =
+            Diagram.parse(
+                """{ "nodes": [{ "id": "a" }, { "id": "b" }], "edges": [{ "source": "a", "target": "b" }] }"""
+            )
         assertEquals(Diagram.Direction.LR, d.direction)
         assertEquals("a", d.nodes[0].text)
         assertEquals(DiagramEdge.Style.SOLID, d.edges.single().style)
@@ -50,13 +53,19 @@ class DiagramTest {
 
     @Test
     fun `keys and words from a newer writer are skipped, not fatal`() {
-        val d = Diagram.parse("""{ "theme": "x", "nodes": [{ "id": "a", "status": "archived", "glow": true }] }""")
+        val d =
+            Diagram.parse(
+                """{ "theme": "x", "nodes": [{ "id": "a", "status": "archived", "glow": true }] }"""
+            )
         assertNull(d.nodes.single().status)
     }
 
     @Test
     fun `legend colours follow the format's order of hues`() {
-        val d = Diagram.parse("""{ "legend": [{ "id": "a", "label": "A" }, { "id": "b", "label": "B" }] }""")
+        val d =
+            Diagram.parse(
+                """{ "legend": [{ "id": "a", "label": "A" }, { "id": "b", "label": "B" }] }"""
+            )
         assertEquals(225f, d.hueOf("a"))
         assertEquals(315f, d.hueOf("b"))
         assertNull(d.hueOf("c"))

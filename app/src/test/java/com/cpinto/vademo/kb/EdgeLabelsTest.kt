@@ -1,11 +1,11 @@
 package com.cpinto.vademo.kb
 
+import kotlin.math.abs
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import kotlin.math.abs
 
 class EdgeLabelsTest {
 
@@ -14,11 +14,12 @@ class EdgeLabelsTest {
         path = listOf(Position(0.0, 100.0), Position(400.0, 100.0)),
         preferred = Position(200.0, 100.0),
         width = 60.0,
-        height = 20.0,
+        height = 20.0
     )
 
     private fun covers(at: Position, label: EdgeLabels.Label, box: Placed): Boolean =
-        abs(at.x - box.centreX) < (label.width + box.width) / 2 && abs(at.y - box.centreY) < (label.height + box.height) / 2
+        abs(at.x - box.centreX) < (label.width + box.width) / 2 &&
+            abs(at.y - box.centreY) < (label.height + box.height) / 2
 
     private fun onThePath(at: Position) = at.y == 100.0 && at.x in 0.0..400.0
 
@@ -44,7 +45,7 @@ class EdgeLabelsTest {
             path = listOf(Position(200.0, 0.0), Position(200.0, 200.0)),
             preferred = Position(200.0, 100.0),
             width = 60.0,
-            height = 20.0,
+            height = 20.0
         )
         val (first, second) = EdgeLabels.place(listOf(across, crossing), emptyList())
         assertEquals(Position(200.0, 100.0), first, "the first keeps its place")
@@ -78,7 +79,13 @@ class EdgeLabelsTest {
     fun aCurveIsSampledFromWhereThePathIs() {
         val points = EdgeLabels.points(
             Position(0.0, 0.0),
-            listOf(EdgeRoute.Piece.Curve(Position(0.0, 50.0), Position(100.0, 50.0), Position(100.0, 100.0))),
+            listOf(
+                EdgeRoute.Piece.Curve(
+                    Position(0.0, 50.0),
+                    Position(100.0, 50.0),
+                    Position(100.0, 100.0)
+                )
+            )
         )
         assertEquals(Position(0.0, 0.0), points.first())
         assertEquals(Position(100.0, 100.0), points.last())

@@ -27,7 +27,9 @@ object MermaidExport {
         val out = StringBuilder(escape(node.label.ifEmpty { node.id }))
         node.tag?.takeIf { it.isNotEmpty() }?.let { out.append("<br/>").append(escape(it)) }
         node.status?.let { out.append("<br/>[").append(it.name.lowercase()).append(']') }
-        diagram.legend.firstOrNull { it.id == node.category }?.let { out.append("<br/>(").append(escape(it.label)).append(')') }
+        diagram.legend.firstOrNull {
+            it.id == node.category
+        }?.let { out.append("<br/>(").append(escape(it.label)).append(')') }
         return out.toString()
     }
 
@@ -36,9 +38,14 @@ object MermaidExport {
         val index = nodes.withIndex().associate { (i, n) -> n.id to i }
         // Other editors export only files they have checked; vademo may hold one whose parent is not a group,
         // and such a box is written at the top level rather than dropped.
-        val parentOf = nodes.associate { n -> n.id to n.parent?.takeIf { p -> index[p]?.let { nodes[it].isGroup } == true } }
+        val parentOf =
+            nodes.associate { n ->
+                n.id to n.parent?.takeIf { p -> index[p]?.let { nodes[it].isGroup } == true }
+            }
         val members = mutableMapOf<String, MutableList<Int>>()
-        nodes.forEachIndexed { i, node -> parentOf[node.id]?.let { members.getOrPut(it) { mutableListOf() } += i } }
+        nodes.forEachIndexed { i, node ->
+            parentOf[node.id]?.let { members.getOrPut(it) { mutableListOf() } += i }
+        }
 
         val lines = mutableListOf<String>()
         if (diagram.title.isNotEmpty()) {
@@ -67,7 +74,10 @@ object MermaidExport {
             val target = index[edge.target] ?: continue
             val arrow = if (edge.style == DiagramEdge.Style.DASHED) "-.->" else "-->"
             // A `|` ends an arrow's label, so it is written as its character code.
-            val text = edge.label?.takeIf { it.isNotEmpty() }?.let { "|\"${escape(it).replace("|", "#124;")}\"|" }.orEmpty()
+            val text =
+                edge.label?.takeIf {
+                    it.isNotEmpty()
+                }?.let { "|\"${escape(it).replace("|", "#124;")}\"|" }.orEmpty()
             lines += "  ${alias(source)} $arrow$text ${alias(target)}"
         }
         return lines.joinToString("\n")

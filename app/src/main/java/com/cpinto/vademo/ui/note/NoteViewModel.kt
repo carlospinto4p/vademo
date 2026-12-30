@@ -18,18 +18,20 @@ import com.cpinto.vademo.kb.WikiLinks
 import com.cpinto.vademo.kb.readDiagram
 import com.mikepenz.markdown.m3.Markdown
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 /** A run of the note's text ready to render, a diagram it embeds with `![[name]]`, or a `$$` formula block. */
 sealed interface NoteBlock {
     /** [formulas] are drawn where [Formulas.mark] left their marks. */
     data class Text(val markdown: String, val formulas: List<Formula>) : NoteBlock
+
     data class Math(val tex: String) : NoteBlock
+
     /** [file] is null when the knowledge base has no diagram named [name]. */
     data class Diagram(val name: String, val file: DiagramFile?) : NoteBlock
 }
@@ -44,14 +46,14 @@ data class NoteState(
     /** Notes this one links to that exist, each once; filled in with [linkedFrom]. */
     val linksTo: List<IndexedNote> = emptyList(),
     /** The hub this note sits under, shown under its title; null for the index or a topic with no hub. */
-    val hub: IndexedNote? = null,
+    val hub: IndexedNote? = null
 )
 
 @HiltViewModel
 class NoteViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repository: KbRepository,
-    private val settings: SettingsRepository,
+    private val settings: SettingsRepository
 ) : ViewModel() {
 
     val kbName: String = checkNotNull(savedState["kb"])
@@ -90,24 +92,26 @@ class NoteViewModel @Inject constructor(
                         val (marked, formulas) = Formulas.mark(part.text)
                         NoteBlock.Text(WikiLinks.toMarkdown(marked), formulas)
                     }
+
                     is WikiLinks.NotePart.Formula -> NoteBlock.Math(part.tex)
+
                     is WikiLinks.NotePart.Embed -> NoteBlock.Diagram(
                         part.name,
-                        kb.diagramFile(part.name)?.takeIf { it.isFile }?.let(::readDiagram),
+                        kb.diagramFile(part.name)?.takeIf { it.isFile }?.let(::readDiagram)
                     )
                 }
             }
             _state.value = NoteState(
                 title = parsed.frontmatter?.title ?: file.nameWithoutExtension,
                 frontmatter = parsed.frontmatter,
-                blocks = blocks,
+                blocks = blocks
             )
             val noteIndex = repository.index(kbName)
             index = noteIndex
             _state.value = _state.value.copy(
                 linkedFrom = noteIndex.linkedFrom(path),
                 linksTo = noteIndex.linksTo(path),
-                hub = noteIndex.hubOf(path),
+                hub = noteIndex.hubOf(path)
             )
         }
     }
@@ -121,7 +125,6 @@ class NoteViewModel @Inject constructor(
      * at the repository's root, or a tap before the index is ready) is
      * searched for on disk, off the main thread.
      */
-    suspend fun resolve(target: String): String? =
-        index?.note(target)?.path
-            ?: withContext(Dispatchers.IO) { kb.resolve(target)?.let(kb::relativePath) }
+    suspend fun resolve(target: String): String? = index?.note(target)?.path
+        ?: withContext(Dispatchers.IO) { kb.resolve(target)?.let(kb::relativePath) }
 }

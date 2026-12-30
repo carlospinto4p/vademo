@@ -5,6 +5,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.cpinto.vademo.git.Author
 import com.cpinto.vademo.git.GitSync
 import com.cpinto.vademo.git.SyncOutcome
+import java.io.File
+import java.nio.file.Files
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.FileMode
 import org.junit.Assert.assertEquals
@@ -13,8 +15,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.nio.file.Files
 
 /**
  * JGit is a Java library that was not written for Android's runtime, so the
@@ -28,7 +28,11 @@ class GitOnDeviceTest {
 
     @Before
     fun setUp() {
-        root = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir, "git-on-device")
+        root =
+            File(
+                InstrumentationRegistry.getInstrumentation().targetContext.cacheDir,
+                "git-on-device"
+            )
         root.deleteRecursively()
         root.mkdirs()
     }
@@ -39,7 +43,9 @@ class GitOnDeviceTest {
         Git.init().setBare(true).setInitialBranch("main").setDirectory(bare).call().close()
         val seed = File(root, "seed")
         Git.init().setInitialBranch("main").setDirectory(seed).call().use { git ->
-            git.remoteAdd().setName("origin").setUri(org.eclipse.jgit.transport.URIish(bare.toURI().toString())).call()
+            git.remoteAdd().setName("origin").setUri(
+                org.eclipse.jgit.transport.URIish(bare.toURI().toString())
+            ).call()
             File(seed, "note.md").writeText("from seed\n")
             git.add().addFilepattern(".").call()
             git.commit().setMessage("seed").setAuthor("Seed", "seed@example.invalid").call()
@@ -58,7 +64,10 @@ class GitOnDeviceTest {
         assertEquals(1, (outcome as SyncOutcome.Synced).pushed)
 
         Git.open(bare).use { git ->
-            assertEquals("note: edit note from phone", git.log().setMaxCount(1).call().single().fullMessage)
+            assertEquals(
+                "note: edit note from phone",
+                git.log().setMaxCount(1).call().single().fullMessage
+            )
         }
     }
 
@@ -70,13 +79,18 @@ class GitOnDeviceTest {
         val seed = File(root, "seed")
         val target = File(root, "private.txt").apply { writeText("secret") }
         Git.init().setInitialBranch("main").setDirectory(seed).call().use { git ->
-            git.remoteAdd().setName("origin").setUri(org.eclipse.jgit.transport.URIish(bare.toURI().toString())).call()
+            git.remoteAdd().setName("origin").setUri(
+                org.eclipse.jgit.transport.URIish(bare.toURI().toString())
+            ).call()
             Files.createSymbolicLink(File(seed, "link.md").toPath(), target.toPath())
             git.add().addFilepattern(".").call()
             git.commit().setMessage("seed").setAuthor("Seed", "seed@example.invalid").call()
             git.push().setRemote("origin").add("main").call()
             // JGit on Android must record it as a symlink, or this test proves nothing.
-            assertEquals(FileMode.SYMLINK, git.repository.readDirCache().getEntry("link.md").fileMode)
+            assertEquals(
+                FileMode.SYMLINK,
+                git.repository.readDirCache().getEntry("link.md").fileMode
+            )
         }
 
         val sync = GitSync(credentials = null, author = Author("Device", "device@example.invalid"))

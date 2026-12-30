@@ -17,7 +17,7 @@ class WikiLinksTest {
     fun `piped link uses the text after the pipe`() {
         assertEquals(
             "[the scorecard](vademo-note:business-idea-scorecard)",
-            WikiLinks.toMarkdown("[[business-idea-scorecard|the scorecard]]"),
+            WikiLinks.toMarkdown("[[business-idea-scorecard|the scorecard]]")
         )
     }
 
@@ -30,14 +30,17 @@ class WikiLinksTest {
 
     @Test
     fun `heading anchor is dropped from the target`() {
-        assertEquals("[orchard](vademo-note:orchard)", WikiLinks.toMarkdown("[[orchard#Scorecard]]"))
+        assertEquals(
+            "[orchard](vademo-note:orchard)",
+            WikiLinks.toMarkdown("[[orchard#Scorecard]]")
+        )
     }
 
     @Test
     fun `several links on one line are all rewritten`() {
         assertEquals(
             "[a](vademo-note:a) [b](vademo-note:b)",
-            WikiLinks.toMarkdown("[[a]] [[b]]"),
+            WikiLinks.toMarkdown("[[a]] [[b]]")
         )
     }
 
@@ -46,19 +49,25 @@ class WikiLinksTest {
         val text = "Write `[[file-name]]` to link, like [[ideas]]."
         assertEquals(
             "Write `[[file-name]]` to link, like [ideas](vademo-note:ideas).",
-            WikiLinks.toMarkdown(text),
+            WikiLinks.toMarkdown(text)
         )
     }
 
     @Test
     fun `links inside fenced code blocks are left alone`() {
         val text = "```\n[[inside]]\n```\n[[outside]]"
-        assertEquals("```\n[[inside]]\n```\n[outside](vademo-note:outside)", WikiLinks.toMarkdown(text))
+        assertEquals(
+            "```\n[[inside]]\n```\n[outside](vademo-note:outside)",
+            WikiLinks.toMarkdown(text)
+        )
     }
 
     @Test
     fun `targets lists linked note names without anchors or labels`() {
-        assertEquals(listOf("a", "b", "c"), WikiLinks.targets("[[a]] then [[b|shown]]\nand [[c#Heading]]"))
+        assertEquals(
+            listOf("a", "b", "c"),
+            WikiLinks.targets("[[a]] then [[b|shown]]\nand [[c#Heading]]")
+        )
     }
 
     @Test
@@ -74,9 +83,9 @@ class WikiLinksTest {
             listOf(
                 WikiLinks.NotePart.Markdown("Intro [[a]].\n"),
                 WikiLinks.NotePart.Embed("write-path"),
-                WikiLinks.NotePart.Markdown("\nAfter."),
+                WikiLinks.NotePart.Markdown("\nAfter.")
             ),
-            parts,
+            parts
         )
     }
 
@@ -89,7 +98,10 @@ class WikiLinksTest {
     @Test
     fun `an embed inside a sentence becomes a link to the diagram`() {
         val markdown = WikiLinks.toMarkdown("See ![[write-path]] and [[raft]].")
-        assertEquals("See [write-​path](vademo-diagram:write-path) and [raft](vademo-note:raft).", markdown)
+        assertEquals(
+            "See [write-​path](vademo-diagram:write-path) and [raft](vademo-note:raft).",
+            markdown
+        )
         assertEquals("write-path", WikiLinks.diagramOf("vademo-diagram:write-path"))
         assertNull(WikiLinks.targetOf("vademo-diagram:write-path"))
     }
@@ -111,17 +123,30 @@ class WikiLinksTest {
 
     @Test
     fun `only web and email links open in another app`() {
-        for (uri in listOf("https://github.com", "http://example.com/a", "HTTPS://x.org", "mailto:someone@example.com")) {
+        for (uri in listOf(
+            "https://github.com",
+            "http://example.com/a",
+            "HTTPS://x.org",
+            "mailto:someone@example.com"
+        )) {
             assertTrue(WikiLinks.opensOutside(uri), uri)
         }
-        for (uri in listOf("other-note.md", "../notes/x.md", "file:///data/data/x", "intent:#Intent;end", "javascript:x", "")) {
+        for (uri in listOf(
+            "other-note.md",
+            "../notes/x.md",
+            "file:///data/data/x",
+            "intent:#Intent;end",
+            "javascript:x",
+            ""
+        )) {
             assertFalse(WikiLinks.opensOutside(uri), uri)
         }
     }
 
     @Test
     fun `embeds lists the diagrams shown, in order, wherever they are and not in code`() {
-        val text = "Intro ![[flow]] inline.\n\n![[overview|The big picture]]\n\n`![[quoted]]`\n```\n![[fenced]]\n```\nSee [[a-note]]."
+        val text = "Intro ![[flow]] inline.\n\n![[overview|The big picture]]\n\n`![[quoted]]`\n" +
+            "```\n![[fenced]]\n```\nSee [[a-note]]."
         assertEquals(listOf("flow", "overview"), WikiLinks.embeds(text))
     }
 }

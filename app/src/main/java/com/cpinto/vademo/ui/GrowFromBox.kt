@@ -1,8 +1,8 @@
 package com.cpinto.vademo.ui
 
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
@@ -44,7 +44,14 @@ internal object GrowFrom {
      * own), how much of its height shows and the corners' radius (both in the
      * screen's unscaled pixels), and how opaque it is.
      */
-    data class Frame(val scale: Float, val x: Float, val y: Float, val shownHeight: Float, val corner: Float, val alpha: Float)
+    data class Frame(
+        val scale: Float,
+        val x: Float,
+        val y: Float,
+        val shownHeight: Float,
+        val corner: Float,
+        val alpha: Float
+    )
 
     fun frame(box: Bounds, screen: Bounds, t: Float, boxCorner: Float): Frame {
         val left = lerp(box.left, screen.left, t)
@@ -58,7 +65,7 @@ internal object GrowFrom {
             y = top - screen.top,
             shownHeight = (height / scale).coerceAtMost(screen.height),
             corner = lerp(boxCorner, 0f, t) / scale,
-            alpha = (t / FADE).coerceIn(0f, 1f),
+            alpha = (t / FADE).coerceIn(0f, 1f)
         )
     }
 
@@ -174,11 +181,15 @@ val LocalNoteOpenings = staticCompositionLocalOf { NoteOpenings() }
  */
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
-internal fun Modifier.growFrom(box: (leaving: Boolean) -> Bounds?, scope: AnimatedVisibilityScope, duration: Int): Modifier {
+internal fun Modifier.growFrom(
+    box: (leaving: Boolean) -> Bounds?,
+    scope: AnimatedVisibilityScope,
+    duration: Int
+): Modifier {
     val transition = scope.transition
     val progress by transition.animateFloat(
         transitionSpec = { tween(duration, easing = FastOutSlowInEasing) },
-        label = "grow from box",
+        label = "grow from box"
     ) { if (it == EnterExitState.Visible) 1f else 0f }
     val corner = with(LocalDensity.current) { BOX_CORNER.toPx() }
     val screen = remember { arrayOfNulls<Bounds>(1) }
@@ -190,7 +201,8 @@ internal fun Modifier.growFrom(box: (leaving: Boolean) -> Bounds?, scope: Animat
         .graphicsLayer {
             val t = progress
             if (t >= 1f) return@graphicsLayer
-            val from = box(transition.targetState == EnterExitState.PostExit) ?: return@graphicsLayer
+            val from =
+                box(transition.targetState == EnterExitState.PostExit) ?: return@graphicsLayer
             val whole = screen[0] ?: return@graphicsLayer
             if (whole.width <= 0f || whole.height <= 0f) return@graphicsLayer
             val frame = GrowFrom.frame(from, whole, t, corner)
@@ -202,7 +214,9 @@ internal fun Modifier.growFrom(box: (leaving: Boolean) -> Bounds?, scope: Animat
             alpha = frame.alpha
             clip = true
             shape = GenericShape { size, _ ->
-                addRoundRect(RoundRect(0f, 0f, size.width, frame.shownHeight, CornerRadius(frame.corner)))
+                addRoundRect(
+                    RoundRect(0f, 0f, size.width, frame.shownHeight, CornerRadius(frame.corner))
+                )
             }
         }
 }

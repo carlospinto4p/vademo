@@ -1,12 +1,12 @@
 package com.cpinto.vademo.kb
 
+import java.io.File
+import java.time.LocalDate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
-import java.time.LocalDate
 
 class NoteTemplateTest {
 
@@ -38,7 +38,13 @@ class NoteTemplateTest {
 
     @Test
     fun `fills the title, dates, heading and hub`() {
-        val note = NoteTemplate.fill(template, "Is Raft simpler than Paxos?", hub = "consensus", date = today)
+        val note =
+            NoteTemplate.fill(
+                template,
+                "Is Raft simpler than Paxos?",
+                hub = "consensus",
+                date = today
+            )
         val front = FrontmatterParser.parse(note)
         assertEquals("Is Raft simpler than Paxos?", front.frontmatter?.title)
         assertEquals("2026-11-15", front.frontmatter?.created)
@@ -65,7 +71,11 @@ class NoteTemplateTest {
     @Test
     fun `a hub named in the template stays as it is`() {
         val fixed = template.replace("[[<topic-hub>]]", "[[backtests]]")
-        assertTrue(NoteTemplate.fill(fixed, "A run", hub = "ideas", date = today).contains("Hub: [[backtests]]"))
+        assertTrue(
+            NoteTemplate.fill(fixed, "A run", hub = "ideas", date = today).contains(
+                "Hub: [[backtests]]"
+            )
+        )
     }
 
     @Test
@@ -87,12 +97,18 @@ class NoteTemplateTest {
 
     @Test
     fun `a template with no frontmatter only gets its heading`() {
-        assertEquals("# New\n\nText", NoteTemplate.fill("# <Title>\n\nText", "New", hub = null, date = today))
+        assertEquals(
+            "# New\n\nText",
+            NoteTemplate.fill("# <Title>\n\nText", "New", hub = null, date = today)
+        )
     }
 
     @Test
     fun `file names are kebab-case without accents`() {
-        assertEquals("is-raft-simpler-than-paxos", NoteTemplate.fileName("Is Raft simpler than Paxos?"))
+        assertEquals(
+            "is-raft-simpler-than-paxos",
+            NoteTemplate.fileName("Is Raft simpler than Paxos?")
+        )
         assertEquals("cafe-con-leche-2026", NoteTemplate.fileName("  Café con leche, 2026! "))
         assertEquals("", NoteTemplate.fileName("¿?"))
     }

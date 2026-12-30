@@ -42,12 +42,11 @@ object NoteTemplate {
     }
 
     /** The kebab-case file name, without `.md`, the knowledge bases give a note with this [title]. */
-    fun fileName(title: String): String =
-        Normalizer.normalize(title, Normalizer.Form.NFD)
-            .replace(Regex("""\p{M}"""), "")
-            .lowercase()
-            .replace(Regex("[^a-z0-9]+"), "-")
-            .trim('-')
+    fun fileName(title: String): String = Normalizer.normalize(title, Normalizer.Form.NFD)
+        .replace(Regex("""\p{M}"""), "")
+        .lowercase()
+        .replace(Regex("[^a-z0-9]+"), "-")
+        .trim('-')
 
     /** True for a name the knowledge-base convention accepts: kebab-case letters and digits. */
     fun isValidName(name: String): Boolean = Regex("[a-z0-9]+(-[a-z0-9]+)*").matches(name)

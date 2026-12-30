@@ -19,7 +19,7 @@ data class IndexedNote(
     val headings: List<String>,
     val links: List<String>,
     val unverified: Int,
-    val body: String,
+    val body: String
 ) {
     /** Lowercased once, the first time a search reads them, rather than on every keystroke. */
     val titleLower: String by lazy { title.lowercase() }
@@ -48,7 +48,11 @@ class NoteIndex(val kbName: String, val notes: List<IndexedNote>) {
     val backlinks: Map<String, List<String>> = buildMap<String, MutableList<String>> {
         for (note in notes) {
             for (target in note.links.distinct()) {
-                if (target != note.name && target in byName) getOrPut(target) { mutableListOf() } += note.name
+                if (target != note.name &&
+                    target in byName
+                ) {
+                    getOrPut(target) { mutableListOf() } += note.name
+                }
             }
         }
     }
@@ -78,7 +82,9 @@ class NoteIndex(val kbName: String, val notes: List<IndexedNote>) {
     }
 
     /** Note name → the notes it links to that do not exist, built once for search. */
-    val missingFrom: Map<String, List<String>> by lazy { unresolved.groupBy({ it.from }, { it.target }) }
+    val missingFrom: Map<String, List<String>> by lazy {
+        unresolved.groupBy({ it.from }, { it.target })
+    }
 
     fun note(name: String): IndexedNote? = byName[name.removeSuffix(".md")]
 
@@ -87,7 +93,9 @@ class NoteIndex(val kbName: String, val notes: List<IndexedNote>) {
 
     /** The notes linking to the note at [path], in path order. */
     fun linkedFrom(path: String): List<IndexedNote> =
-        backlinks[path.substringAfterLast('/').removeSuffix(".md")].orEmpty().mapNotNull(byName::get)
+        backlinks[path.substringAfterLast('/').removeSuffix(".md")].orEmpty().mapNotNull(
+            byName::get
+        )
 
     /**
      * The notes the note at [path] links to, each once, in the order first
@@ -114,16 +122,18 @@ class NoteIndex(val kbName: String, val notes: List<IndexedNote>) {
     fun recent(): List<IndexedNote> = notes.sortedWith(
         compareBy<IndexedNote> { it.updated == null }
             .thenByDescending { it.updated.orEmpty() }
-            .thenBy { it.title.lowercase() },
+            .thenBy { it.title.lowercase() }
     )
 
     /** Notes grouped by `type:`, largest group first; untyped notes last, under `null`. */
     fun byType(): List<Pair<String?, List<IndexedNote>>> = notes
         .groupBy { it.type }
         .map { (type, group) -> type to group.sortedBy { it.title.lowercase() } }
-        .sortedWith(compareBy<Pair<String?, List<IndexedNote>>> { it.first == null }
-            .thenByDescending { it.second.size }
-            .thenBy { it.first })
+        .sortedWith(
+            compareBy<Pair<String?, List<IndexedNote>>> { it.first == null }
+                .thenByDescending { it.second.size }
+                .thenBy { it.first }
+        )
 
     /** Every tag with the number of notes carrying it, most used first. */
     fun tagCounts(): List<Pair<String, Int>> = notes
@@ -132,8 +142,8 @@ class NoteIndex(val kbName: String, val notes: List<IndexedNote>) {
         .toList()
         .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
 
-    private fun isHub(note: IndexedNote): Boolean =
-        note.type == "hub" || note.path.substringBeforeLast('/', "").substringAfterLast('/') == note.name
+    private fun isHub(note: IndexedNote): Boolean = note.type == "hub" ||
+        note.path.substringBeforeLast('/', "").substringAfterLast('/') == note.name
 
     companion object {
         /**
@@ -161,7 +171,7 @@ class NoteIndex(val kbName: String, val notes: List<IndexedNote>) {
                         headings = headings(parsed.body),
                         links = WikiLinks.targets(parsed.body).map { it.removeSuffix(".md") },
                         unverified = UNVERIFIED.findAll(parsed.body).count(),
-                        body = parsed.body,
+                        body = parsed.body
                     )
                 }
             return NoteIndex(kb.name, notes)

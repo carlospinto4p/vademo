@@ -34,7 +34,7 @@ class NoteFormulaTest {
     fun formulasAreDrawn() {
         val (marked, formulas) = Formulas.mark(
             "The size \$|x|_p = p^{-v_p(x)}\$ costs \$10 to \$20.\n\n" +
-                "| Name | Value |\n|---|---|\n| Half | \$\\frac{1}{2}\$ |\n",
+                "| Name | Value |\n|---|---|\n| Half | \$\\frac{1}{2}\$ |\n"
         )
         compose.setContent {
             MaterialTheme {
@@ -45,7 +45,7 @@ class NoteFormulaTest {
                             formulas,
                             markdownTypography(),
                             remember { markdownComponents(table = { NoteTable(it) }) },
-                            Modifier.fillMaxWidth(),
+                            Modifier.fillMaxWidth()
                         )
                         FormulaBlock("\\sum_{n=1}^{\\infty} \\frac{1}{n^2}\n  = \\frac{\\pi^2}{6}")
                     }
@@ -54,9 +54,13 @@ class NoteFormulaTest {
         }
         // The renderer describes each drawn formula for TalkBack; the source is in no text.
         val described = hasContentDescription("", substring = true)
-        compose.waitUntil(5_000) { compose.onAllNodes(described, useUnmergedTree = true).fetchSemanticsNodes().size >= 3 }
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(described, useUnmergedTree = true).fetchSemanticsNodes().size >= 3
+        }
         val prices = hasText("costs \$10 to \$20.", substring = true)
-        assertTrue(compose.onAllNodes(prices, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(
+            compose.onAllNodes(prices, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        )
 
         // Without its fonts the renderer draws in the phone's font.
         val fonts = InstrumentationRegistry.getInstrumentation().targetContext.assets

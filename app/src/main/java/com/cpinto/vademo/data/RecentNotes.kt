@@ -17,5 +17,6 @@ object RecentNotes {
     fun encode(paths: List<String>): String = paths.joinToString("\n")
 
     /** [paths] after opening the note at [path]: it moves to the front, and the oldest beyond [KEEP] drop off. */
-    fun opened(paths: List<String>, path: String): List<String> = (listOf(path) + paths.filter { it != path }).take(KEEP)
+    fun opened(paths: List<String>, path: String): List<String> =
+        (listOf(path) + paths.filter { it != path }).take(KEEP)
 }

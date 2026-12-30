@@ -11,12 +11,11 @@ import com.cpinto.vademo.kb.SavedQuery
  */
 object SavedQueries {
 
-    fun decode(text: String?): List<SavedQuery> =
-        text.orEmpty().lines().mapNotNull { line ->
-            val name = line.substringBefore('\t', "")
-            val query = line.substringAfter('\t', "")
-            if (name.isBlank() || query.isBlank()) null else SavedQuery(name, query)
-        }
+    fun decode(text: String?): List<SavedQuery> = text.orEmpty().lines().mapNotNull { line ->
+        val name = line.substringBefore('\t', "")
+        val query = line.substringAfter('\t', "")
+        if (name.isBlank() || query.isBlank()) null else SavedQuery(name, query)
+    }
 
     fun encode(queries: List<SavedQuery>): String =
         queries.joinToString("\n") { "${it.name}\t${it.query}" }
@@ -33,7 +32,8 @@ object SavedQueries {
         return if (at < 0) queries + saved else queries.toMutableList().apply { set(at, saved) }
     }
 
-    fun remove(queries: List<SavedQuery>, name: String): List<SavedQuery> = queries.filterNot { it.name == name }
+    fun remove(queries: List<SavedQuery>, name: String): List<SavedQuery> =
+        queries.filterNot { it.name == name }
 
     /**
      * The text to search for when [saved] is picked in a search that started
@@ -42,8 +42,13 @@ object SavedQueries {
      * base of its own.
      */
     fun applied(saved: SavedQuery, start: String): String {
-        if (NoteSearch.parse(saved.query).filters.any { it is NoteSearch.Filter.Kb }) return saved.query
-        val scope = start.split(Regex("""\s+""")).filter { it.startsWith("kb:", ignoreCase = true) && it.length > 3 }
+        if (NoteSearch.parse(saved.query).filters.any { it is NoteSearch.Filter.Kb }) {
+            return saved.query
+        }
+        val scope =
+            start.split(Regex("""\s+""")).filter {
+                it.startsWith("kb:", ignoreCase = true) && it.length > 3
+            }
         return (scope + saved.query).joinToString(" ")
     }
 

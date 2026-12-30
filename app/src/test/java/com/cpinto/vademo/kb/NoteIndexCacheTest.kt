@@ -1,12 +1,12 @@
 package com.cpinto.vademo.kb
 
+import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
 
 class NoteIndexCacheTest {
 
@@ -76,8 +76,14 @@ class NoteIndexCacheTest {
         File(other, "ideas").mkdirs()
         File(other, "ideas/z.md").writeText("")
         val cache = NoteIndexCache()
-        assertEquals(listOf("a"), cache.of(KnowledgeBase(File(root, "first"))).notes.map { it.name })
+        assertEquals(
+            listOf("a"),
+            cache.of(KnowledgeBase(File(root, "first"))).notes.map { it.name }
+        )
         assertEquals(listOf("z"), cache.of(KnowledgeBase(other)).notes.map { it.name })
-        assertEquals(listOf("a"), cache.of(KnowledgeBase(File(root, "first"))).notes.map { it.name })
+        assertEquals(
+            listOf("a"),
+            cache.of(KnowledgeBase(File(root, "first"))).notes.map { it.name }
+        )
     }
 }

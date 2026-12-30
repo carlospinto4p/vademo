@@ -37,7 +37,7 @@ fun EditScreen(
     onDone: () -> Unit,
     /** After a save that wrote the note; [onDone] is for leaving without one. */
     onSaved: () -> Unit = onDone,
-    viewModel: EditViewModel = hiltViewModel(),
+    viewModel: EditViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmDiscard by remember { mutableStateOf(false) }
@@ -61,27 +61,31 @@ fun EditScreen(
                             Icon(Icons.Filled.Check, contentDescription = "Save")
                         }
                     }
-                },
+                }
             )
-        },
+        }
     ) { padding ->
         if (state.blocked) {
             Text(
                 "This knowledge base has a note changed both here and on GitHub. " +
                     "Choose which version to keep from the home screen before editing.",
-                Modifier.padding(padding).padding(16.dp),
+                Modifier.padding(padding).padding(16.dp)
             )
         } else {
             Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
                 state.error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(16.dp)
+                    )
                 }
                 if (state.loaded) {
                     OutlinedTextField(
                         value = state.text,
                         onValueChange = viewModel::onTextChange,
                         textStyle = TextStyle(fontFamily = FontFamily.Monospace),
-                        modifier = Modifier.fillMaxSize().padding(8.dp),
+                        modifier = Modifier.fillMaxSize().padding(8.dp)
                     )
                 }
             }
@@ -93,7 +97,9 @@ fun EditScreen(
             onDismissRequest = { confirmDiscard = false },
             title = { Text("Discard your changes?") },
             confirmButton = { TextButton(onClick = onDone) { Text("Discard") } },
-            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing") } },
+            dismissButton = {
+                TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing") }
+            }
         )
     }
 }

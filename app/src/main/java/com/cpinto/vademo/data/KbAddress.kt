@@ -12,7 +12,7 @@ data class KbAddress(
     /** Everything between the host and the name: `o` in `github.com/o/kb-x`. Empty when there is none. */
     val owner: String,
     /** The folder it is cloned into, [Settings.folderName]. */
-    val name: String,
+    val name: String
 ) {
     val isGitHub: Boolean get() = host.equals("github.com", ignoreCase = true)
 
@@ -21,6 +21,7 @@ data class KbAddress(
 
     sealed interface Parsed {
         data class Valid(val address: KbAddress) : Parsed
+
         data class Invalid(val reason: String) : Parsed
     }
 
@@ -40,17 +41,29 @@ data class KbAddress(
             if (scheme.isNotEmpty() && !scheme.equals("https", ignoreCase = true)) {
                 return Parsed.Invalid("Only HTTPS addresses can be synced, not $scheme.")
             }
-            if (text.startsWith("git@")) return Parsed.Invalid("Use the HTTPS address, not the SSH one.")
+            if (text.startsWith("git@")) {
+                return Parsed.Invalid(
+                    "Use the HTTPS address, not the SSH one."
+                )
+            }
             val rest = text.substringAfter("://").trimEnd('/')
             val parts = rest.split('/')
-            val withHost = if (scheme.isNotEmpty() || parts.first().contains('.')) parts else listOf("github.com") + parts
+            val withHost = if (scheme.isNotEmpty() ||
+                parts.first().contains('.')
+            ) {
+                parts
+            } else {
+                listOf("github.com") + parts
+            }
             if (withHost.size < 3 || withHost.any { it.isEmpty() }) {
                 return Parsed.Invalid("Expected owner/name or an HTTPS clone address.")
             }
             val host = withHost.first()
             val name = withHost.last().removeSuffix(".git")
             val owner = withHost.subList(1, withHost.size - 1).joinToString("/")
-            if (!NAME.matches(name) || withHost.subList(1, withHost.size - 1).any { !NAME.matches(it) }) {
+            if (!NAME.matches(name) ||
+                withHost.subList(1, withHost.size - 1).any { !NAME.matches(it) }
+            ) {
                 return Parsed.Invalid("That is not a repository address.")
             }
             val url = if (scheme.isEmpty()) "https://$host/$owner/$name.git" else text
@@ -60,7 +73,13 @@ data class KbAddress(
         /** An address already stored, shown as it is even when [parse] would refuse it. */
         fun of(url: String): KbAddress = when (val parsed = parse(url)) {
             is Parsed.Valid -> parsed.address.copy(url = url)
-            is Parsed.Invalid -> KbAddress(url, host = "", owner = "", name = Settings.folderName(url))
+
+            is Parsed.Invalid -> KbAddress(
+                url,
+                host = "",
+                owner = "",
+                name = Settings.folderName(url)
+            )
         }
 
         /**
@@ -70,10 +89,13 @@ data class KbAddress(
          */
         fun conflict(urls: List<String>, candidate: KbAddress): String? {
             val existing = urls.map(::of)
-            if (existing.any { it.key == candidate.key }) return "${candidate.name} is already in the list."
+            if (existing.any { it.key == candidate.key }) {
+                return "${candidate.name} is already in the list."
+            }
             val sameFolder = existing.firstOrNull { it.name == candidate.name }
                 ?: return null
-            return "${sameFolder.url} also ends in ${candidate.name}, and only one can be synced. Remove it first."
+            return "${sameFolder.url} also ends in ${candidate.name}, and only one can be " +
+                "synced. Remove it first."
         }
     }
 }

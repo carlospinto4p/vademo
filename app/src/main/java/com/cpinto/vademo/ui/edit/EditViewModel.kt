@@ -7,14 +7,14 @@ import com.cpinto.vademo.data.KbRepository
 import com.cpinto.vademo.kb.FrontmatterParser
 import com.cpinto.vademo.kb.NoteTemplate
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
-import javax.inject.Inject
 
 data class EditState(
     val loaded: Boolean = false,
@@ -22,7 +22,7 @@ data class EditState(
     val text: String = "",
     val blocked: Boolean = false,
     /** Why the note could not be read or saved; the text being edited stays on screen. */
-    val error: String? = null,
+    val error: String? = null
 ) {
     val changed: Boolean get() = text != original
 }
@@ -30,7 +30,7 @@ data class EditState(
 @HiltViewModel
 class EditViewModel @Inject constructor(
     savedState: SavedStateHandle,
-    private val repository: KbRepository,
+    private val repository: KbRepository
 ) : ViewModel() {
 
     private val kbName: String = checkNotNull(savedState["kb"])
@@ -56,16 +56,26 @@ class EditViewModel @Inject constructor(
             val read = withContext(Dispatchers.IO) {
                 runCatching {
                     if (template != null && !file.exists()) {
-                        "" to NoteTemplate.fill(kb.fileAt(template).readText(), title, kb.hubOf(file.parentFile!!), LocalDate.now())
+                        "" to
+                            NoteTemplate.fill(
+                                kb.fileAt(template).readText(),
+                                title,
+                                kb.hubOf(file.parentFile!!),
+                                LocalDate.now()
+                            )
                     } else {
-                        check(file.isFile) { "This note no longer exists. A sync may have removed it." }
+                        check(file.isFile) {
+                            "This note no longer exists. A sync may have removed it."
+                        }
                         file.readText().let { it to it }
                     }
                 }
             }
             _state.value = read.fold(
-                onSuccess = { (original, text) -> EditState(loaded = true, original = original, text = text, blocked = blocked) },
-                onFailure = { EditState(error = "Could not open this note. ${it.message}") },
+                onSuccess = { (original, text) ->
+                    EditState(loaded = true, original = original, text = text, blocked = blocked)
+                },
+                onFailure = { EditState(error = "Could not open this note. ${it.message}") }
             )
         }
     }
@@ -79,16 +89,23 @@ class EditViewModel @Inject constructor(
             // Checked again here, not only on opening: a sync from Home may have stopped on a conflict since.
             if (repository.needsChoice(kbName)) {
                 _state.update {
-                    it.copy(error = "Not saved: this knowledge base has a sync conflict to resolve first. Your text is still here.")
+                    it.copy(
+                        error = "Not saved: this knowledge base has a sync conflict to " +
+                            "resolve first. Your text is still here."
+                    )
                 }
                 return@launch
             }
             val written = withContext(Dispatchers.IO) {
-                runCatching { kb.write(file, FrontmatterParser.withUpdated(current.text, LocalDate.now())) }
+                runCatching {
+                    kb.write(file, FrontmatterParser.withUpdated(current.text, LocalDate.now()))
+                }
             }
             written.fold(
                 onSuccess = { onSaved() },
-                onFailure = { error -> _state.update { it.copy(error = "Not saved: ${error.message}") } },
+                onFailure = { error ->
+                    _state.update { it.copy(error = "Not saved: ${error.message}") }
+                }
             )
         }
     }

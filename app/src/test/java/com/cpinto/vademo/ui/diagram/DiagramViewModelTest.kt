@@ -10,6 +10,7 @@ import com.cpinto.vademo.data.DiagramMoves
 import com.cpinto.vademo.data.KbRepository
 import com.cpinto.vademo.kb.DiagramDocument
 import com.cpinto.vademo.kb.Position
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -31,7 +32,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
 
 /**
  * How [DiagramViewModel] saves, against real files in a temporary folder.
@@ -75,12 +75,16 @@ class DiagramViewModelTest {
     }
 
     private fun viewModel(): DiagramViewModel {
-        val repository = KbRepository(File(tmp, "kb")) { error("Settings are not read by the diagram screen") }
+        val repository =
+            KbRepository(File(tmp, "kb")) { error("Settings are not read by the diagram screen") }
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = DiagramViewModel(
                 SavedStateHandle(mapOf("kb" to "example", "name" to "plan")),
-                repository, moves, DiagramClipboard(), writes,
+                repository,
+                moves,
+                DiagramClipboard(),
+                writes
             ) as T
         }
         return ViewModelProvider(store, factory)[DiagramViewModel::class.java]
@@ -113,18 +117,19 @@ class DiagramViewModelTest {
     }
 
     @Test
-    fun `a second edit within 400 ms starts the wait again and both are written once`() = runTest(main) {
-        val vm = opened()
-        vm.edit { it.withTitle("First") }
-        advanceTimeBy(300)
-        vm.edit { it.withTitle("Second") }
-        advanceTimeBy(300)
-        runCurrent()
-        assertEquals("Plan", titleOnDisk())
+    fun `a second edit within 400 ms starts the wait again and both are written once`() =
+        runTest(main) {
+            val vm = opened()
+            vm.edit { it.withTitle("First") }
+            advanceTimeBy(300)
+            vm.edit { it.withTitle("Second") }
+            advanceTimeBy(300)
+            runCurrent()
+            assertEquals("Plan", titleOnDisk())
 
-        advanceTimeBy(101)
-        waitUntil { titleOnDisk() == "Second" }
-    }
+            advanceTimeBy(101)
+            waitUntil { titleOnDisk() == "Second" }
+        }
 
     @Test
     fun `an edit is not written over a file that changed on disk`() = runTest(main) {
@@ -173,18 +178,19 @@ class DiagramViewModelTest {
     }
 
     @Test
-    fun `deleting the diagram is not undone by an edit still waiting to be written`() = runTest(main) {
-        moves.write("example", "plan", mapOf("a" to Position(10.0, 10.0)))
-        val vm = opened()
-        vm.edit { it.withTitle("About to go") }
+    fun `deleting the diagram is not undone by an edit still waiting to be written`() =
+        runTest(main) {
+            moves.write("example", "plan", mapOf("a" to Position(10.0, 10.0)))
+            val vm = opened()
+            vm.edit { it.withTitle("About to go") }
 
-        vm.deleteDiagram()
-        waitUntil { vm.state.value.deleted }
-        advanceTimeBy(1_000)
-        runCurrent()
-        withContext(Dispatchers.Default) { delay(100) }
+            vm.deleteDiagram()
+            waitUntil { vm.state.value.deleted }
+            advanceTimeBy(1_000)
+            runCurrent()
+            withContext(Dispatchers.Default) { delay(100) }
 
-        assertFalse(file.exists())
-        assertEquals(emptyMap<String, Position>(), moves.read("example", "plan"))
-    }
+            assertFalse(file.exists())
+            assertEquals(emptyMap<String, Position>(), moves.read("example", "plan"))
+        }
 }

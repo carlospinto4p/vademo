@@ -66,10 +66,15 @@ fun NoteTable(model: MarkdownComponentModel) {
                                 .drawBehind {
                                     if (r < rows.lastIndex) {
                                         val y = size.height - 0.5.dp.toPx()
-                                        drawLine(line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+                                        drawLine(
+                                            line,
+                                            Offset(0f, y),
+                                            Offset(size.width, y),
+                                            1.dp.toPx()
+                                        )
                                     }
                                 }
-                                .padding(dimens.tableCellPadding),
+                                .padding(dimens.tableCellPadding)
                         ) {
                             row.getOrNull(c)?.let { cell ->
                                 MarkdownTableBasicText(
@@ -78,21 +83,26 @@ fun NoteTable(model: MarkdownComponentModel) {
                                     if (r == 0) headerStyle else style,
                                     Int.MAX_VALUE,
                                     TextOverflow.Clip,
-                                    annotator,
+                                    annotator
                                 )
                             }
                         }
                     }
                 }
-            },
+            }
         ) { cells, _ ->
             val grid = cells.chunked(columns)
             val widths = columnWidths(
-                min = (0 until columns).map { c -> grid.maxOf { it[c].minIntrinsicWidth(Constraints.Infinity) } },
-                max = (0 until columns).map { c -> grid.maxOf { it[c].maxIntrinsicWidth(Constraints.Infinity) } },
-                available = available,
+                min = (0 until columns).map { c ->
+                    grid.maxOf { it[c].minIntrinsicWidth(Constraints.Infinity) }
+                },
+                max = (0 until columns).map { c ->
+                    grid.maxOf { it[c].maxIntrinsicWidth(Constraints.Infinity) }
+                },
+                available = available
             )
-            val heights = grid.map { row -> row.indices.maxOf { c -> row[c].maxIntrinsicHeight(widths[c]) } }
+            val heights =
+                grid.map { row -> row.indices.maxOf { c -> row[c].maxIntrinsicHeight(widths[c]) } }
             val placeables = grid.mapIndexed { r, row ->
                 row.mapIndexed { c, cell -> cell.measure(Constraints.fixed(widths[c], heights[r])) }
             }

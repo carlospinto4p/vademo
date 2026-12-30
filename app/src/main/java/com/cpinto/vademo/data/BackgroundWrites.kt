@@ -1,13 +1,13 @@
 package com.cpinto.vademo.data
 
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Writes that must finish after the screen that started them has closed,
@@ -30,7 +30,9 @@ class BackgroundWrites @Inject constructor() {
                 write()
             }
             pending[file] = job
-            job.invokeOnCompletion { synchronized(pending) { if (pending[file] === job) pending.remove(file) } }
+            job.invokeOnCompletion {
+                synchronized(pending) { if (pending[file] === job) pending.remove(file) }
+            }
         }
     }
 

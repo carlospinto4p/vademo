@@ -22,7 +22,7 @@ object Formulas {
 
     private val FORMULA = Regex(
         """(?<!\\)\$\$(?!\$)((?:\\.|[^\\$\n])+?)\$\$(?!\$)""" +
-            """|(?<![\\$\w])\$(?![\s$])((?:\\.|[^\\$\n])*?)(?<!\s)\$(?![\w$])""",
+            """|(?<![\\$\w])\$(?![\s$])((?:\\.|[^\\$\n])*?)(?<!\s)\$(?![\w$])"""
     )
     private val MARKED = Regex("`$MARK(\\d+)`")
 
@@ -49,7 +49,11 @@ object Formulas {
      */
     fun blockAt(lines: List<String>, start: Int): Pair<String, Int>? {
         val first = lines[start]
-        if (first.length - first.trimStart(' ').length > 3 || !first.trimStart().startsWith("$$")) return null
+        if (first.length - first.trimStart(' ').length > 3 ||
+            !first.trimStart().startsWith("$$")
+        ) {
+            return null
+        }
         val source = StringBuilder()
         for (i in start until lines.size) {
             if (lines[i].isBlank()) return null

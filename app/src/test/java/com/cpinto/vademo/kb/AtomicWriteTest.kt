@@ -1,13 +1,13 @@
 package com.cpinto.vademo.kb
 
+import java.io.File
+import java.io.IOException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
-import java.io.IOException
 
 class AtomicWriteTest {
 
@@ -49,7 +49,10 @@ class AtomicWriteTest {
 
         assertEquals("text", note.readText())
         // Only the note itself: a temporary file left in the clone would be pushed by the next sync.
-        assertEquals(listOf("ideas/new.md"), root.walkTopDown().filter { it.isFile }.map(kb::relativePath).toList())
+        assertEquals(
+            listOf("ideas/new.md"),
+            root.walkTopDown().filter { it.isFile }.map(kb::relativePath).toList()
+        )
         assertTrue(File(tmp, "kb-x.writing").list().isNullOrEmpty())
     }
 
@@ -57,7 +60,9 @@ class AtomicWriteTest {
     fun `a knowledge base refuses to write outside itself`() {
         val root = File(tmp, "kb-x").apply { mkdirs() }
 
-        assertThrows<IllegalArgumentException> { KnowledgeBase(root).write(File(tmp, "outside.md"), "text") }
+        assertThrows<IllegalArgumentException> {
+            KnowledgeBase(root).write(File(tmp, "outside.md"), "text")
+        }
         assertFalse(File(tmp, "outside.md").exists())
     }
 
@@ -68,6 +73,9 @@ class AtomicWriteTest {
         val name = createDiagram(root, "Flow", Diagram.Direction.LR)
 
         assertEquals(listOf("$name.json"), File(root, Diagram.FOLDER).list()!!.toList())
-        assertEquals("Flow", Diagram.parse(File(root, "${Diagram.FOLDER}/$name.json").readText()).title)
+        assertEquals(
+            "Flow",
+            Diagram.parse(File(root, "${Diagram.FOLDER}/$name.json").readText()).title
+        )
     }
 }

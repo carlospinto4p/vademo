@@ -8,12 +8,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.cpinto.vademo.kb.SavedQuery
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
-import javax.inject.Singleton
 
 data class Settings(
     val token: String,
@@ -24,7 +24,7 @@ data class Settings(
      * A token is stored but this phone can no longer decrypt it, for example
      * after its Keystore key was reset. [token] is then empty.
      */
-    val tokenUnreadable: Boolean = false,
+    val tokenUnreadable: Boolean = false
 ) {
     /** Downloading a public knowledge base needs only an address to clone. */
     val canSync: Boolean
@@ -37,11 +37,12 @@ data class Settings(
     companion object {
         /** The public example knowledge base. Replace or extend it in Settings. */
         val DEFAULT_REPOS = listOf(
-            "https://github.com/carlospinto4p/kb-distributed-systems.git",
+            "https://github.com/carlospinto4p/kb-distributed-systems.git"
         )
 
         /** The folder an address is cloned into: `https://github.com/o/kb-x.git` → `kb-x`. */
-        fun folderName(url: String): String = url.trimEnd('/').substringAfterLast('/').removeSuffix(".git")
+        fun folderName(url: String): String =
+            url.trimEnd('/').substringAfterLast('/').removeSuffix(".git")
 
         /**
          * Addresses that would share one folder, grouped by it, in the order
@@ -56,14 +57,13 @@ data class Settings(
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
 @Singleton
-class SettingsRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
+class SettingsRepository @Inject constructor(@ApplicationContext private val context: Context) {
     private val cipher = TokenCipher()
     private val token = DecryptOnce(cipher::decrypt)
 
     /** Emits only when a field of [Settings] changed, not on a text size or saved search. */
-    val settings: Flow<Settings> = context.dataStore.data.map { settingsFrom(it, token::plain) }.distinctUntilChanged()
+    val settings: Flow<Settings> =
+        context.dataStore.data.map { settingsFrom(it, token::plain) }.distinctUntilChanged()
 
     suspend fun current(): Settings = settings.first()
 
@@ -107,32 +107,44 @@ class SettingsRepository @Inject constructor(
     }
 
     /** The paths of the notes last opened in the knowledge base [kb], newest first ([RecentNotes]). */
-    suspend fun recentNotes(kb: String): List<String> = RecentNotes.decode(context.dataStore.data.first()[recentKey(kb)])
+    suspend fun recentNotes(kb: String): List<String> =
+        RecentNotes.decode(context.dataStore.data.first()[recentKey(kb)])
 
     suspend fun noteOpened(kb: String, path: String) {
         context.dataStore.edit { prefs ->
-            prefs[recentKey(kb)] = RecentNotes.encode(RecentNotes.opened(RecentNotes.decode(prefs[recentKey(kb)]), path))
+            prefs[recentKey(kb)] =
+                RecentNotes.encode(
+                    RecentNotes.opened(RecentNotes.decode(prefs[recentKey(kb)]), path)
+                )
         }
     }
 
     /** The searches saved from the search screen, in the order saved. */
-    val savedQueries: Flow<List<SavedQuery>> = context.dataStore.data.map { SavedQueries.decode(it[SAVED_QUERIES]) }
+    val savedQueries: Flow<List<SavedQuery>> =
+        context.dataStore.data.map { SavedQueries.decode(it[SAVED_QUERIES]) }
 
     suspend fun saveQuery(name: String, query: String) {
         context.dataStore.edit { prefs ->
-            prefs[SAVED_QUERIES] = SavedQueries.encode(SavedQueries.put(SavedQueries.decode(prefs[SAVED_QUERIES]), name, query))
+            prefs[SAVED_QUERIES] =
+                SavedQueries.encode(
+                    SavedQueries.put(SavedQueries.decode(prefs[SAVED_QUERIES]), name, query)
+                )
         }
     }
 
     suspend fun deleteQuery(name: String) {
         context.dataStore.edit { prefs ->
-            prefs[SAVED_QUERIES] = SavedQueries.encode(SavedQueries.remove(SavedQueries.decode(prefs[SAVED_QUERIES]), name))
+            prefs[SAVED_QUERIES] =
+                SavedQueries.encode(
+                    SavedQueries.remove(SavedQueries.decode(prefs[SAVED_QUERIES]), name)
+                )
         }
     }
 
     suspend fun save(settings: Settings) {
         context.dataStore.edit { prefs ->
-            prefs[TOKEN] = if (settings.token.isBlank()) "" else cipher.encrypt(settings.token.trim())
+            prefs[TOKEN] =
+                if (settings.token.isBlank()) "" else cipher.encrypt(settings.token.trim())
             prefs[AUTHOR_NAME] = settings.authorName.trim()
             prefs[AUTHOR_EMAIL] = settings.authorEmail.trim()
             prefs[REPOS] = settings.repoUrls.joinToString("\n")
@@ -170,9 +182,10 @@ internal fun settingsFrom(prefs: Preferences, decrypt: (String) -> String?): Set
         token = token.orEmpty(),
         authorName = prefs[SettingsRepository.AUTHOR_NAME].orEmpty(),
         authorEmail = prefs[SettingsRepository.AUTHOR_EMAIL].orEmpty(),
-        repoUrls = prefs[SettingsRepository.REPOS]?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }
-            ?: Settings.DEFAULT_REPOS,
-        tokenUnreadable = stored != null && token == null,
+        repoUrls =
+            prefs[SettingsRepository.REPOS]?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }
+                ?: Settings.DEFAULT_REPOS,
+        tokenUnreadable = stored != null && token == null
     )
 }
 
