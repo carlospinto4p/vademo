@@ -46,7 +46,7 @@ fun DiagramListScreen(
     onOpen: (kb: String, name: String) -> Unit,
     /** Shown as a Search action when given, as on a knowledge base's Diagrams tab. */
     onSearch: (() -> Unit)? = null,
-    viewModel: DiagramListViewModel = hiltViewModel(),
+    viewModel: DiagramListViewModel = hiltViewModel()
 ) {
     val diagrams by viewModel.diagrams.collectAsStateWithLifecycle()
     val editable by viewModel.editable.collectAsStateWithLifecycle()
@@ -67,7 +67,7 @@ fun DiagramListScreen(
                     onClick = { creating = true },
                     // The label's text does not reach TalkBack on this button, so the icon carries it.
                     icon = { Icon(Icons.Filled.Add, contentDescription = "New diagram") },
-                    text = { Text("New diagram") },
+                    text = { Text("New diagram") }
                 )
             }
         },
@@ -81,9 +81,9 @@ fun DiagramListScreen(
                             Icon(Icons.Filled.Search, contentDescription = "Search")
                         }
                     }
-                },
+                }
             )
-        },
+        }
     ) { padding ->
         val list = diagrams
         if (list == null) {
@@ -94,7 +94,7 @@ fun DiagramListScreen(
             Text(
                 "No diagrams yet. They are the files in this knowledge base's .graphs folder: " +
                     "start one with New diagram, or have an agent write one in the graph format.",
-                Modifier.padding(padding).padding(16.dp),
+                Modifier.padding(padding).padding(16.dp)
             )
             return@Scaffold
         }
@@ -102,17 +102,37 @@ fun DiagramListScreen(
             items(list, key = { it.name }) { file ->
                 val diagram = file.diagram
                 ListItem(
-                    modifier = if (diagram != null) Modifier.clickable { onOpen(viewModel.kbName, file.name) } else Modifier,
+                    modifier = if (diagram !=
+                        null
+                    ) {
+                        Modifier.clickable { onOpen(viewModel.kbName, file.name) }
+                    } else {
+                        Modifier
+                    },
                     leadingContent = {
-                        Icon(if (diagram != null) Icons.Outlined.AccountTree else Icons.Outlined.ErrorOutline, contentDescription = null)
+                        Icon(
+                            if (diagram !=
+                                null
+                            ) {
+                                Icons.Outlined.AccountTree
+                            } else {
+                                Icons.Outlined.ErrorOutline
+                            },
+                            contentDescription = null
+                        )
                     },
                     headlineContent = { Text(file.title) },
                     supportingContent = {
                         Text(
-                            if (diagram == null) "Could not be read: ${file.error}"
-                            else diagram.nodes.count { !it.isGroup }.let { if (it == 1) "1 box" else "$it boxes" },
+                            if (diagram == null) {
+                                "Could not be read: ${file.error}"
+                            } else {
+                                diagram.nodes.count { !it.isGroup }.let {
+                                    if (it == 1) "1 box" else "$it boxes"
+                                }
+                            }
                         )
-                    },
+                    }
                 )
                 HorizontalDivider()
             }
@@ -129,13 +149,20 @@ private fun NewDiagramDialog(onDismiss: () -> Unit, onCreate: (String, Diagram.D
         title = { Text("New diagram") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true)
+                OutlinedTextField(
+                    title,
+                    { title = it },
+                    label = { Text("Title") },
+                    singleLine = true
+                )
                 DirectionChoice(direction) { direction = it }
             }
         },
         confirmButton = {
-            TextButton(enabled = title.isNotBlank(), onClick = { onCreate(title, direction) }) { Text("Create") }
+            TextButton(enabled = title.isNotBlank(), onClick = {
+                onCreate(title, direction)
+            }) { Text("Create") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }

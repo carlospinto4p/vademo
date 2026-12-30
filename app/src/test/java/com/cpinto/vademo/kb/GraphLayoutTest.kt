@@ -1,10 +1,10 @@
 package com.cpinto.vademo.kb
 
+import kotlin.math.abs
+import kotlin.math.hypot
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import kotlin.math.abs
-import kotlin.math.hypot
 
 class GraphLayoutTest {
 
@@ -43,10 +43,16 @@ class GraphLayoutTest {
         val result = layout(count, links, groups)
         val c = result.centres
         for (i in c.indices) {
-            assertTrue(c[i].x - boxWidth / 2 >= -1e-9 && c[i].x + boxWidth / 2 <= result.width + 1e-9)
-            assertTrue(c[i].y - boxHeight / 2 >= -1e-9 && c[i].y + boxHeight / 2 <= result.height + 1e-9)
+            assertTrue(
+                c[i].x - boxWidth / 2 >= -1e-9 && c[i].x + boxWidth / 2 <= result.width + 1e-9
+            )
+            assertTrue(
+                c[i].y - boxHeight / 2 >= -1e-9 && c[i].y + boxHeight / 2 <= result.height + 1e-9
+            )
             for (j in i + 1 until c.size) {
-                val apart = abs(c[i].x - c[j].x) >= boxWidth - 1e-9 || abs(c[i].y - c[j].y) >= boxHeight - 1e-9
+                val apart =
+                    abs(c[i].x - c[j].x) >= boxWidth - 1e-9 ||
+                        abs(c[i].y - c[j].y) >= boxHeight - 1e-9
                 assertTrue(apart, "boxes $i and $j overlap")
             }
         }
@@ -56,6 +62,7 @@ class GraphLayoutTest {
     fun `linked notes end up closer than unlinked ones`() {
         val (count, links, groups) = knowledgeBase()
         val c = layout(count, links, groups).centres
+
         fun distance(a: Int, b: Int) = hypot(c[a].x - c[b].x, c[a].y - c[b].y)
         val linked = links.map { (a, b) -> distance(a, b) }.average()
         val linkSet = links.toSet()

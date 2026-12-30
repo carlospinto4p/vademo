@@ -13,7 +13,7 @@ class FormulasTest {
         val (marked, formulas) = Formulas.mark("Let \$a_1 < b\$ and \$\$x^2\$\$, (\$|x|_p\$).")
         assertEquals(
             listOf(Formula("a_1 < b", false), Formula("x^2", true), Formula("|x|_p", false)),
-            formulas,
+            formulas
         )
         val spans = Regex("`[^`]+`").findAll(marked).map { it.value }.toList()
         assertEquals(listOf(0, 1, 2), spans.map(Formulas::indexOf))
@@ -34,7 +34,7 @@ class FormulasTest {
             "About ~\$10 (was \$20) and \$30.",
             "\$249/mo\", described as \"unlimited\ncredits\" (\$2,988 a year)",
             "\\\$x\\\$",
-            "A lone \$ sign, and \$\$ two.",
+            "A lone \$ sign, and \$\$ two."
         )) {
             assertEquals(text to emptyList<Formula>(), Formulas.mark(text))
         }
@@ -53,9 +53,11 @@ class FormulasTest {
                 WikiLinks.NotePart.Markdown("Before:"),
                 WikiLinks.NotePart.Formula("\\sum a_n\n+ b \\\\\n- c"),
                 WikiLinks.NotePart.Markdown("after \$x\$."),
-                WikiLinks.NotePart.Formula("y^2"),
+                WikiLinks.NotePart.Formula("y^2")
             ),
-            WikiLinks.parts("Before:\n\$\$\n\\sum a_n\n+ b \\\\\n- c\n\$\$\nafter \$x\$.\n\$\$y^2\$\$"),
+            WikiLinks.parts(
+                "Before:\n\$\$\n\\sum a_n\n+ b \\\\\n- c\n\$\$\nafter \$x\$.\n\$\$y^2\$\$"
+            )
         )
     }
 
@@ -66,7 +68,7 @@ class FormulasTest {
             "\$\$\n\$\$",
             "\$\$x\$\$ and more",
             "    \$\$x\$\$",
-            "```\n\$\$x\$\$\n```",
+            "```\n\$\$x\$\$\n```"
         )) {
             assertEquals(listOf(WikiLinks.NotePart.Markdown(text)), WikiLinks.parts(text))
         }

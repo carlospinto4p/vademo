@@ -34,7 +34,8 @@ object Palette {
     fun inkTone(dark: Boolean) = if (dark) 80.0 else 30.0
 
     /** A legend entry's box fill, a wash of its hue. */
-    fun tint(hue: Float, dark: Boolean): Int = hsl(hue, if (dark) 0.3f else 0.6f, if (dark) 0.2f else 0.94f)
+    fun tint(hue: Float, dark: Boolean): Int =
+        hsl(hue, if (dark) 0.3f else 0.6f, if (dark) 0.2f else 0.94f)
 
     /** A legend entry's stripe down the side of its box, standing out from that box's [tint]. */
     fun stripe(hue: Float, dark: Boolean): Int =
@@ -44,22 +45,36 @@ object Palette {
      * A status border (added, changed), around a box of any legend tint or
      * none, on the diagram's surface.
      */
-    fun status(hue: Float, saturation: Float, lightness: Float, dark: Boolean, legendHues: FloatArray): Int {
+    fun status(
+        hue: Float,
+        saturation: Float,
+        lightness: Float,
+        dark: Boolean,
+        legendHues: FloatArray
+    ): Int {
         val behind = legendHues.map { luminance(tint(it, dark)) } + surfaces(dark)
         return readable(hue, saturation, lightness, behind, dark)
     }
 
     /** A folder's colour on the map: the border of its notes' boxes, on any of the theme's surfaces. */
-    fun folder(hue: Float, dark: Boolean): Int = readable(hue, 0.55f, if (dark) 0.6f else 0.45f, surfaces(dark), dark)
+    fun folder(hue: Float, dark: Boolean): Int =
+        readable(hue, 0.55f, if (dark) 0.6f else 0.45f, surfaces(dark), dark)
 
-    fun surfaces(dark: Boolean): List<Double> = (if (dark) DARK_SURFACES else LIGHT_SURFACES).map(::toneLuminance)
+    fun surfaces(dark: Boolean): List<Double> =
+        (if (dark) DARK_SURFACES else LIGHT_SURFACES).map(::toneLuminance)
 
     /**
      * hsl([hue], [saturation], [lightness]), darkened on a light theme or
      * lightened on a dark one in steps of 0.01 until it has [GRAPHIC]
      * contrast with every luminance in [behind].
      */
-    fun readable(hue: Float, saturation: Float, lightness: Float, behind: List<Double>, dark: Boolean): Int {
+    fun readable(
+        hue: Float,
+        saturation: Float,
+        lightness: Float,
+        behind: List<Double>,
+        dark: Boolean
+    ): Int {
         var l = lightness
         while (true) {
             val colour = hsl(hue, saturation, l)
@@ -84,6 +99,7 @@ object Palette {
             else -> Triple(c, 0f, x)
         }
         val m = lightness - c / 2
+
         fun channel(v: Float) = ((v + m).coerceIn(0f, 1f) * 255 + 0.5f).toInt()
         return (0xFF shl 24) or (channel(r) shl 16) or (channel(g) shl 8) or channel(b)
     }
@@ -94,7 +110,8 @@ object Palette {
             val v = channel / 255.0
             return if (v <= 0.04045) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
         }
-        return 0.2126 * linear(argb shr 16 and 0xFF) + 0.7152 * linear(argb shr 8 and 0xFF) + 0.0722 * linear(argb and 0xFF)
+        return 0.2126 * linear(argb shr 16 and 0xFF) + 0.7152 * linear(argb shr 8 and 0xFF) +
+            0.0722 * linear(argb and 0xFF)
     }
 
     /** The relative luminance of a Material tone, which is CIE L*. */

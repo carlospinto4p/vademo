@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cpinto.vademo.data.Settings
 import com.cpinto.vademo.data.SettingsRepository
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -11,7 +12,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * Settings saved and read back on a device, where the token goes through the
@@ -30,16 +30,33 @@ class SettingsStorageTest {
 
     @Test
     fun theTokenIsReadBackButNotStoredAsTyped() = runBlocking {
-        repository.save(Settings("ghp_example_token", "Test", "test@example.invalid", listOf("https://example.invalid/kb-x.git")))
+        repository.save(
+            Settings(
+                "ghp_example_token",
+                "Test",
+                "test@example.invalid",
+                listOf("https://example.invalid/kb-x.git")
+            )
+        )
         assertEquals("ghp_example_token", repository.current().token)
         assertFalse(repository.current().tokenUnreadable)
-        val stored = File(context.filesDir, "datastore/settings.preferences_pb").readBytes().toString(Charsets.ISO_8859_1)
+        val stored =
+            File(context.filesDir, "datastore/settings.preferences_pb").readBytes().toString(
+                Charsets.ISO_8859_1
+            )
         assertFalse(stored, "ghp_example_token" in stored)
     }
 
     @Test
     fun savingTrimsTheTokenTheNameAndTheEmail() = runBlocking {
-        repository.save(Settings(" ghp_example_token\n", "  Test ", " test@example.invalid ", listOf(" https://example.invalid/kb-x.git ")))
+        repository.save(
+            Settings(
+                " ghp_example_token\n",
+                "  Test ",
+                " test@example.invalid ",
+                listOf(" https://example.invalid/kb-x.git ")
+            )
+        )
         val read = repository.current()
         assertEquals("ghp_example_token", read.token)
         assertEquals("Test", read.authorName)

@@ -1,5 +1,6 @@
 package com.cpinto.vademo.git
 
+import java.io.File
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.MergeCommand
 import org.eclipse.jgit.api.MergeResult
@@ -16,14 +17,13 @@ import org.eclipse.jgit.transport.CredentialsProvider
 import org.eclipse.jgit.transport.RemoteRefUpdate
 import org.eclipse.jgit.transport.URIish
 import org.eclipse.jgit.treewalk.TreeWalk
-import java.io.File
 
 sealed interface SyncOutcome {
     data class Synced(
         val cloned: Boolean = false,
         val committed: List<String> = emptyList(),
         val pulled: Int = 0,
-        val pushed: Int = 0,
+        val pushed: Int = 0
     ) : SyncOutcome
 
     /** Both sides changed the same lines. Nothing was overwritten; the user must choose. */
@@ -35,7 +35,9 @@ sealed interface SyncOutcome {
 /** What is on disk for one knowledge base, read without ever throwing. */
 sealed interface LocalState {
     data object Missing : LocalState
+
     data class Ready(val changes: List<String>, val merging: Boolean) : LocalState
+
     /** A `.git` folder git cannot open, e.g. left by a copy that did not finish. */
     data class Broken(val message: String) : LocalState
 }
@@ -53,10 +55,7 @@ data class Author(val name: String, val email: String)
  * so it survives the app being closed and nothing on either side is lost.
  * [conflicts] and [resolve] finish it.
  */
-class GitSync(
-    private val credentials: CredentialsProvider?,
-    private val author: Author,
-) {
+class GitSync(private val credentials: CredentialsProvider?, private val author: Author) {
 
     fun sync(remoteUrl: String, dir: File): SyncOutcome = runCatching {
         if (!File(dir, ".git").isDirectory) return clone(remoteUrl, dir)
@@ -67,7 +66,7 @@ class GitSync(
             val origin = git.repository.config.getString("remote", "origin", "url")
             if (origin != null && !sameRepository(origin, remoteUrl)) {
                 return SyncOutcome.Failed(
-                    "This copy was downloaded from $origin, not $remoteUrl. Put that address back in Settings to sync it",
+                    "This copy was downloaded from $origin, not $remoteUrl. Put that address back in Settings to sync it"
                 )
             }
             turnOffSymlinks(git)
@@ -85,16 +84,19 @@ class GitSync(
             Git.open(dir).use { git ->
                 val status = git.status().call()
                 LocalState.Ready(
-                    changes = (status.modified + status.untracked + status.missing + status.added +
-                        status.changed + status.removed).sorted(),
-                    merging = git.repository.repositoryState == RepositoryState.MERGING,
+                    changes = (
+                        status.modified + status.untracked + status.missing + status.added +
+                            status.changed + status.removed
+                        ).sorted(),
+                    merging = git.repository.repositoryState == RepositoryState.MERGING
                 )
             }
         }.getOrElse { LocalState.Broken(describe(it)) }
     }
 
     /** Files edited on this device and not yet synced. */
-    fun localChanges(dir: File): List<String> = (inspect(dir) as? LocalState.Ready)?.changes.orEmpty()
+    fun localChanges(dir: File): List<String> =
+        (inspect(dir) as? LocalState.Ready)?.changes.orEmpty()
 
     /** The conflicting files, or a failure if the clone cannot be read. */
     fun conflicts(dir: File): Result<List<ConflictFile>> = runCatching {
@@ -146,7 +148,9 @@ class GitSync(
         // The rename below cannot replace a folder that holds files; say so
         // before downloading, and leave those files alone.
         if (!dir.list().isNullOrEmpty()) {
-            return SyncOutcome.Failed("The folder ${dir.name} on this phone holds files but is not a downloaded copy")
+            return SyncOutcome.Failed(
+                "The folder ${dir.name} on this phone holds files but is not a downloaded copy"
+            )
         }
         val partial = File(dir.parentFile, "${dir.name}.downloading")
         partial.deleteRecursively()
@@ -210,9 +214,13 @@ class GitSync(
             when (merge.mergeStatus) {
                 MergeResult.MergeStatus.CONFLICTING ->
                     return SyncOutcome.Conflict(conflictingPaths(git))
+
                 MergeResult.MergeStatus.FAILED, MergeResult.MergeStatus.ABORTED,
                 MergeResult.MergeStatus.CHECKOUT_CONFLICT, MergeResult.MergeStatus.NOT_SUPPORTED ->
-                    return SyncOutcome.Failed("Could not merge GitHub changes: ${merge.mergeStatus}")
+                    return SyncOutcome.Failed(
+                        "Could not merge GitHub changes: ${merge.mergeStatus}"
+                    )
+
                 else -> Unit
             }
 
@@ -224,14 +232,25 @@ class GitSync(
                 .setTimeout(TIMEOUT_SECONDS)
                 .call()
                 .flatMap { it.remoteUpdates }
-            val rejected = updates.filter { it.status != RemoteRefUpdate.Status.OK && it.status != RemoteRefUpdate.Status.UP_TO_DATE }
+            val rejected =
+                updates.filter {
+                    it.status != RemoteRefUpdate.Status.OK &&
+                        it.status != RemoteRefUpdate.Status.UP_TO_DATE
+                }
             if (rejected.isEmpty()) {
                 return SyncOutcome.Synced(committed = committed, pulled = pulled, pushed = ahead)
             }
             // Someone pushed between our fetch and our push: fetch and merge again.
-            if (rejected.any { it.status != RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD &&
-                    it.status != RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED }) {
-                return SyncOutcome.Failed("GitHub refused the push: ${rejected.joinToString { "${it.status} ${it.message.orEmpty()}" }}")
+            if (rejected.any {
+                    it.status != RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD &&
+                        it.status != RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED
+                }
+            ) {
+                return SyncOutcome.Failed(
+                    "GitHub refused the push: ${rejected.joinToString {
+                        "${it.status} ${it.message.orEmpty()}"
+                    }}"
+                )
             }
         }
         return SyncOutcome.Failed("GitHub kept changing during sync; try again")
@@ -246,8 +265,20 @@ class GitSync(
     private fun turnOffSymlinks(git: Git) {
         val repo = git.repository
         val config = repo.config
-        if (!config.getBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_SYMLINKS, true)) return
-        config.setBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_SYMLINKS, false)
+        if (!config.getBoolean(
+                ConfigConstants.CONFIG_CORE_SECTION,
+                ConfigConstants.CONFIG_KEY_SYMLINKS,
+                true
+            )
+        ) {
+            return
+        }
+        config.setBoolean(
+            ConfigConstants.CONFIG_CORE_SECTION,
+            null,
+            ConfigConstants.CONFIG_KEY_SYMLINKS,
+            false
+        )
         config.save()
         val cache = repo.readDirCache()
         val links = (0 until cache.entryCount).map(cache::getEntry)
@@ -314,7 +345,9 @@ class GitSync(
         internal fun sameRepository(a: String, b: String): Boolean {
             fun key(url: String): String = runCatching {
                 val uri = URIish(url.trim())
-                "${uri.host.orEmpty()}:${uri.port}/${uri.path.orEmpty().trim('/').removeSuffix(".git")}"
+                "${uri.host.orEmpty()}:${uri.port}/${uri.path.orEmpty().trim('/').removeSuffix(
+                    ".git"
+                )}"
             }.getOrDefault(url.trim().trimEnd('/').removeSuffix(".git"))
             return key(a).equals(key(b), ignoreCase = true)
         }

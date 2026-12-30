@@ -12,7 +12,9 @@ import androidx.compose.ui.test.performClick
  * tap straight away can land on a row that does nothing yet.
  */
 fun ComposeTestRule.openKnowledgeBase(name: String = "kb-distributed-systems") {
-    waitUntil(5_000) { onAllNodes(hasText(name) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+    waitUntil(5_000) {
+        onAllNodes(hasText(name) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+    }
     onNodeWithText(name).performClick()
 }
 

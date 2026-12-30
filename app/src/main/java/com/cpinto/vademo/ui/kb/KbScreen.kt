@@ -55,7 +55,7 @@ fun KbScreen(
     onAllDiagrams: (kb: String) -> Unit,
     onSearch: (kb: String, filters: String) -> Unit,
     onNewNote: (kb: String, path: String, template: String, title: String) -> Unit,
-    viewModel: KbViewModel = hiltViewModel(),
+    viewModel: KbViewModel = hiltViewModel()
 ) {
     val tabName by viewModel.tab.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
@@ -75,35 +75,45 @@ fun KbScreen(
                             selected = it == tab,
                             onClick = { viewModel.show(it) },
                             icon = { Icon(iconOf(it), contentDescription = null) },
-                            label = { Text(it.label) },
+                            label = { Text(it.label) }
                         )
                     }
                 }
             }
         },
         // The screen inside draws its own top bar under the status bar.
-        contentWindowInsets = WindowInsets(0),
+        contentWindowInsets = WindowInsets(0)
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             when (tab) {
-                KbTab.Map -> GraphScreen(onBack = onBack, onOpenNote = onOpenNote, onSearch = search)
+                KbTab.Map -> GraphScreen(
+                    onBack = onBack,
+                    onOpenNote = onOpenNote,
+                    onSearch = search
+                )
+
                 KbTab.Diagrams ->
                     if (viewModel.diagram.isNotEmpty()) {
                         DiagramScreen(
                             onBack = onBack,
                             onOpenNote = onOpenNote,
                             onSearch = search,
-                            onAllDiagrams = { onAllDiagrams(kb) },
+                            onAllDiagrams = { onAllDiagrams(kb) }
                         )
                     } else {
-                        DiagramListScreen(onBack = onBack, onOpen = onOpenDiagram, onSearch = search)
+                        DiagramListScreen(
+                            onBack = onBack,
+                            onOpen = onOpenDiagram,
+                            onSearch = search
+                        )
                     }
+
                 KbTab.Notes -> BrowseScreen(
                     onBack = onBack,
                     onOpenFolder = onOpenFolder,
                     onOpenNote = onOpenNote,
                     onSearch = onSearch,
-                    onNewNote = onNewNote,
+                    onNewNote = onNewNote
                 )
             }
         }
@@ -115,17 +125,28 @@ fun KbScreen(
 private fun ContinueReading(notes: List<IndexedNote>, onOpen: (IndexedNote) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(
+                horizontal = 16.dp
+            ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Continue reading", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "Continue reading",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             notes.forEach { note ->
                 SuggestionChip(
                     onClick = { onOpen(note) },
                     label = {
-                        Text(note.title, Modifier.widthIn(max = 160.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    },
+                        Text(
+                            note.title,
+                            Modifier.widthIn(max = 160.dp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 )
             }
         }

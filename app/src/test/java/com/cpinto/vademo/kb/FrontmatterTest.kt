@@ -1,11 +1,11 @@
 package com.cpinto.vademo.kb
 
+import java.io.File
+import java.time.LocalDate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
-import java.time.LocalDate
 
 class FrontmatterTest {
 
@@ -74,7 +74,7 @@ class FrontmatterTest {
         val text = "---\r\ntitle: x\r\nupdated: 2026-09-15\r\n---\r\nline one\r\nline two\r\n"
         assertEquals(
             text.replace("2026-09-15", "2026-09-16"),
-            FrontmatterParser.withUpdated(text, LocalDate.of(2026, 9, 16)),
+            FrontmatterParser.withUpdated(text, LocalDate.of(2026, 9, 16))
         )
     }
 
@@ -83,7 +83,7 @@ class FrontmatterTest {
         val text = "---\ntitle: x\r\nupdated: 2026-09-15\n---\r\nbody\n"
         assertEquals(
             text.replace("2026-09-15", "2026-09-16"),
-            FrontmatterParser.withUpdated(text, LocalDate.of(2026, 9, 16)),
+            FrontmatterParser.withUpdated(text, LocalDate.of(2026, 9, 16))
         )
     }
 
@@ -101,11 +101,15 @@ class FrontmatterTest {
             "# No frontmatter\n\ntitle: not a field",
             "---\ntitle: never closed\n\nbody",
             "---\n---\nempty block",
-            "",
+            ""
         )
         for (text in texts) {
             val file = File(dir, "note.md").apply { writeText(text) }
-            assertEquals(FrontmatterParser.parse(text).frontmatter, FrontmatterParser.read(file), text)
+            assertEquals(
+                FrontmatterParser.parse(text).frontmatter,
+                FrontmatterParser.read(file),
+                text
+            )
         }
     }
 }

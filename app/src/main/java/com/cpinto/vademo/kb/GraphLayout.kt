@@ -36,7 +36,7 @@ object GraphLayout {
         boxWidth: Double,
         boxHeight: Double,
         /** Height ÷ width of the screen; the picture is stretched toward that shape. */
-        aspect: Double = 1.0,
+        aspect: Double = 1.0
     ): Layout {
         val gravityX = GRAVITY * sqrt(aspect)
         val gravityY = GRAVITY / sqrt(aspect)
@@ -63,8 +63,10 @@ object GraphLayout {
                     val uy = y[i] - y[j]
                     val d = max(sqrt(ux * ux + uy * uy), MIN_DISTANCE)
                     val push = 1.0 / (d * d) // k² / d, divided by d to scale the unit vector
-                    dx[i] += ux * push; dy[i] += uy * push
-                    dx[j] -= ux * push; dy[j] -= uy * push
+                    dx[i] += ux * push
+                    dy[i] += uy * push
+                    dx[j] -= ux * push
+                    dy[j] -= uy * push
                 }
             }
             for ((a, b) in links) {
@@ -72,8 +74,10 @@ object GraphLayout {
                 val uy = y[a] - y[b]
                 val d = sqrt(ux * ux + uy * uy)
                 val pull = d // d² / k, divided by d
-                dx[a] -= ux * pull; dy[a] -= uy * pull
-                dx[b] += ux * pull; dy[b] += uy * pull
+                dx[a] -= ux * pull
+                dy[a] -= uy * pull
+                dx[b] += ux * pull
+                dy[b] += uy * pull
             }
             val temperature = startTemperature * (1.0 - step.toDouble() / ITERATIONS) + 0.01
             for (i in 0 until count) {
@@ -108,10 +112,12 @@ object GraphLayout {
                     moved = true
                     if (overlapX / w < overlapY / h) {
                         val shift = (overlapX / 2 + EPSILON) * (if (ux < 0) -1 else 1)
-                        x[i] -= shift; x[j] += shift
+                        x[i] -= shift
+                        x[j] += shift
                     } else {
                         val shift = (overlapY / 2 + EPSILON) * (if (uy < 0) -1 else 1)
-                        y[i] -= shift; y[j] += shift
+                        y[i] -= shift
+                        y[j] += shift
                     }
                 }
             }

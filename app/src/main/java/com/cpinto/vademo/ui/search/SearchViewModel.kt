@@ -11,6 +11,7 @@ import com.cpinto.vademo.kb.NoteSearch
 import com.cpinto.vademo.kb.SavedQuery
 import com.cpinto.vademo.kb.SearchHit
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +25,6 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class SearchState(
     val loading: Boolean = true,
@@ -33,7 +33,7 @@ data class SearchState(
     /** More than one knowledge base is searched, so each hit names its own. */
     val showKb: Boolean = false,
     /** The user's saved searches; the Health checks come before them and are not stored. */
-    val saved: List<SavedQuery> = emptyList(),
+    val saved: List<SavedQuery> = emptyList()
 ) {
     /** Nothing asked yet beyond which knowledge base: the saved searches are offered instead of results. */
     val offersSaved: Boolean
@@ -44,7 +44,7 @@ data class SearchState(
 class SearchViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repository: KbRepository,
-    private val settings: SettingsRepository,
+    private val settings: SettingsRepository
 ) : ViewModel() {
 
     /** The text the field starts with: empty from the home screen, `kb:<name> ` from a knowledge base. */
@@ -58,23 +58,34 @@ class SearchViewModel @Inject constructor(
     // Save button, follows the field at once. A query that asks nothing finds nothing, so the
     // notes it would match never flash up while the first word is typed.
     @OptIn(FlowPreview::class)
-    private val hits = combine(indexes, merge(query.take(1), query.drop(1).debounce(TYPING_PAUSE_MS))) { all, text ->
-        if (all == null || NoteSearch.parse(text).asksNothing) emptyList() else NoteSearch.search(all, text)
-    }.flowOn(Dispatchers.Default)
+    private val hits =
+        combine(indexes, merge(query.take(1), query.drop(1).debounce(TYPING_PAUSE_MS))) {
+                all,
+                text
+            ->
+            if (all == null ||
+                NoteSearch.parse(text).asksNothing
+            ) {
+                emptyList()
+            } else {
+                NoteSearch.search(all, text)
+            }
+        }.flowOn(Dispatchers.Default)
 
-    val state: StateFlow<SearchState> = combine(indexes, query, hits, settings.savedQueries) { all, text, found, saved ->
-        if (all == null) {
-            SearchState(loading = true, query = text, saved = saved)
-        } else {
-            SearchState(
-                loading = false,
-                query = text,
-                hits = found,
-                showKb = all.size > 1,
-                saved = saved,
-            )
-        }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchState(query = initialQuery))
+    val state: StateFlow<SearchState> =
+        combine(indexes, query, hits, settings.savedQueries) { all, text, found, saved ->
+            if (all == null) {
+                SearchState(loading = true, query = text, saved = saved)
+            } else {
+                SearchState(
+                    loading = false,
+                    query = text,
+                    hits = found,
+                    showKb = all.size > 1,
+                    saved = saved
+                )
+            }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchState(query = initialQuery))
 
     fun saveQuery(name: String) {
         val text = query.value

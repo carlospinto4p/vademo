@@ -14,7 +14,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /** Boxes and arrows taken by a cut or copy, to be pasted into this diagram or another. */
-class DiagramClip internal constructor(internal val nodes: List<JsonObject>, internal val edges: List<JsonObject>) {
+class DiagramClip internal constructor(
+    internal val nodes: List<JsonObject>,
+    internal val edges: List<JsonObject>
+) {
     val size: Int get() = nodes.size
 }
 
@@ -26,7 +29,7 @@ data class NodeFields(
     val ref: Ref? = null,
     val folder: String? = null,
     val status: DiagramNode.Status? = null,
-    val category: String? = null,
+    val category: String? = null
 )
 
 /**
@@ -45,21 +48,29 @@ class DiagramDocument private constructor(val json: JsonObject) {
 
     val diagram: Diagram by lazy { Diagram.parse(json) }
 
-    private val nodes: List<JsonObject> get() = json["nodes"]?.jsonArray?.map { it.jsonObject }.orEmpty()
-    private val edges: List<JsonObject> get() = json["edges"]?.jsonArray?.map { it.jsonObject }.orEmpty()
-    private val legend: List<JsonObject> get() = json["legend"]?.jsonArray?.map { it.jsonObject }.orEmpty()
+    private val nodes: List<JsonObject> get() = json["nodes"]?.jsonArray?.map {
+        it.jsonObject
+    }.orEmpty()
+    private val edges: List<JsonObject> get() = json["edges"]?.jsonArray?.map {
+        it.jsonObject
+    }.orEmpty()
+    private val legend: List<JsonObject> get() = json["legend"]?.jsonArray?.map {
+        it.jsonObject
+    }.orEmpty()
 
     /** The file's text in the format's layout: keys in its order, two-space indent, a final newline. */
     fun toText(): String = PRETTY.encodeToString(JsonObject.serializer(), normalized()) + "\n"
 
     override fun equals(other: Any?) = other is DiagramDocument && other.json == json
+
     override fun hashCode() = json.hashCode()
 
     // ---- the whole diagram -------------------------------------------------
 
     fun withTitle(title: String) = with("title", JsonPrimitive(title))
 
-    fun withDirection(direction: Diagram.Direction) = with("direction", JsonPrimitive(direction.name))
+    fun withDirection(direction: Diagram.Direction) =
+        with("direction", JsonPrimitive(direction.name))
 
     // ---- boxes ------------------------------------------------------------
 
@@ -86,21 +97,31 @@ class DiagramDocument private constructor(val json: JsonObject) {
                 put("label", JsonPrimitive(fields.label))
                 setOrRemove("tag", fields.tag)
                 setOrRemove("notes", fields.notes)
-                if (fields.ref == null || fields.ref.path.isBlank()) remove("ref") else put("ref", refJson(fields.ref))
+                if (fields.ref == null ||
+                    fields.ref.path.isBlank()
+                ) {
+                    remove("ref")
+                } else {
+                    put("ref", refJson(fields.ref))
+                }
                 setOrRemove("folder", fields.folder)
                 setOrRemove("status", fields.status?.name?.lowercase())
                 setOrRemove("category", fields.category?.takeIf { c -> legend.any { it.id == c } })
             }
-        },
+        }
     )
 
     fun setStatus(ids: Set<String>, status: DiagramNode.Status?) = withNodes(
-        nodes.map { if (it.id in ids) it.edit { setOrRemove("status", status?.name?.lowercase()) } else it },
+        nodes.map {
+            if (it.id in ids) it.edit { setOrRemove("status", status?.name?.lowercase()) } else it
+        }
     )
 
     fun setCategory(ids: Set<String>, category: String?): DiagramDocument {
         val known = category?.takeIf { c -> legend.any { it.id == c } }
-        return withNodes(nodes.map { if (it.id in ids) it.edit { setOrRemove("category", known) } else it })
+        return withNodes(
+            nodes.map { if (it.id in ids) it.edit { setOrRemove("category", known) } else it }
+        )
     }
 
     /**
@@ -110,7 +131,9 @@ class DiagramDocument private constructor(val json: JsonObject) {
     fun removeNodes(ids: Set<String>): DiagramDocument {
         val gone = nodes.map { it.id }.filter { id -> ids.any { within(id, it) } }.toSet()
         return withNodes(nodes.filter { it.id !in gone })
-            .withEdges(edges.filter { it.string("source") !in gone && it.string("target") !in gone })
+            .withEdges(
+                edges.filter { it.string("source") !in gone && it.string("target") !in gone }
+            )
     }
 
     /**
@@ -130,7 +153,7 @@ class DiagramDocument private constructor(val json: JsonObject) {
                     setOrRemove("parent", group)
                     remove("position")
                 }
-            },
+            }
         )
     }
 
@@ -155,7 +178,11 @@ class DiagramDocument private constructor(val json: JsonObject) {
         val held = nodes.filter { it.string("parent") == group }.map { it.id }.toSet()
         return moveToGroup(held, outer).let { moved ->
             moved.withNodes(moved.nodes.filter { it.id != group })
-                .withEdges(moved.edges.filter { it.string("source") != group && it.string("target") != group })
+                .withEdges(
+                    moved.edges.filter {
+                        it.string("source") != group && it.string("target") != group
+                    }
+                )
         }
     }
 
@@ -176,22 +203,34 @@ class DiagramDocument private constructor(val json: JsonObject) {
 
     fun editEdge(id: String, label: String?, style: DiagramEdge.Style): DiagramDocument = withEdges(
         edges.map { edge ->
-            if (edge.id != id) edge
-            else edge.edit {
-                setOrRemove("label", label)
-                if (style == DiagramEdge.Style.SOLID) remove("style") else put("style", JsonPrimitive("dashed"))
+            if (edge.id != id) {
+                edge
+            } else {
+                edge.edit {
+                    setOrRemove("label", label)
+                    if (style ==
+                        DiagramEdge.Style.SOLID
+                    ) {
+                        remove("style")
+                    } else {
+                        put("style", JsonPrimitive("dashed"))
+                    }
+                }
             }
-        },
+        }
     )
 
     fun reverseEdge(id: String): DiagramDocument = withEdges(
         edges.map { edge ->
-            if (edge.id != id) edge
-            else edge.edit {
-                put("source", edge["target"]!!)
-                put("target", edge["source"]!!)
+            if (edge.id != id) {
+                edge
+            } else {
+                edge.edit {
+                    put("source", edge["target"]!!)
+                    put("target", edge["source"]!!)
+                }
             }
-        },
+        }
     )
 
     fun removeEdge(id: String): DiagramDocument = withEdges(edges.filter { it.id != id })
@@ -206,9 +245,18 @@ class DiagramDocument private constructor(val json: JsonObject) {
     fun addLegendEntry(label: String): Pair<DiagramDocument, String>? {
         val text = label.trim()
         if (text.isEmpty() || legend.size >= Diagram.LEGEND_HUES.size) return null
-        val base = text.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), "-").trim('-').ifEmpty { "category" }
+        val base =
+            text.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), "-").trim('-').ifEmpty {
+                "category"
+            }
         val taken = legend.map { it.id }.toSet()
-        val id = if (base !in taken) base else generateSequence(2) { it + 1 }.map { "$base-$it" }.first { it !in taken }
+        val id = if (base !in
+            taken
+        ) {
+            base
+        } else {
+            generateSequence(2) { it + 1 }.map { "$base-$it" }.first { it !in taken }
+        }
         val entry = buildJsonObject {
             put("id", JsonPrimitive(id))
             put("label", JsonPrimitive(text))
@@ -219,13 +267,24 @@ class DiagramDocument private constructor(val json: JsonObject) {
     fun renameLegendEntry(id: String, label: String): DiagramDocument {
         val text = label.trim()
         if (text.isEmpty()) return this
-        return with("legend", JsonArray(legend.map { if (it.id == id) it.edit { put("label", JsonPrimitive(text)) } else it }))
+        return with(
+            "legend",
+            JsonArray(
+                legend.map {
+                    if (it.id == id) it.edit { put("label", JsonPrimitive(text)) } else it
+                }
+            )
+        )
     }
 
     /** Removes an entry; the boxes that had it lose their category, and the later entries take the earlier colours. */
     fun removeLegendEntry(id: String): DiagramDocument =
         with("legend", JsonArray(legend.filter { it.id != id }))
-            .withNodes(nodes.map { if (it.string("category") == id) it.edit { remove("category") } else it })
+            .withNodes(
+                nodes.map {
+                    if (it.string("category") == id) it.edit { remove("category") } else it
+                }
+            )
 
     // ---- cut, copy, paste, duplicate ---------------------------------------
 
@@ -243,7 +302,8 @@ class DiagramDocument private constructor(val json: JsonObject) {
     }
 
     /** Cut: what [copy] holds, and the diagram without it. */
-    fun cut(ids: Set<String>): Pair<DiagramDocument, DiagramClip>? = copy(ids)?.let { removeNodes(ids) to it }
+    fun cut(ids: Set<String>): Pair<DiagramDocument, DiagramClip>? =
+        copy(ids)?.let { removeNodes(ids) to it }
 
     /**
      * Paste: adds what [clip] holds. A box or arrow keeps its id
@@ -259,7 +319,13 @@ class DiagramDocument private constructor(val json: JsonObject) {
         val renamed = mutableMapOf<String, String>()
         for (node in clip.nodes) {
             val id = node.id
-            val fresh = if (id in taken) freeId(taken, if (node.string("kind") == "group") "group" else "node") else id
+            val fresh = if (id in
+                taken
+            ) {
+                freeId(taken, if (node.string("kind") == "group") "group" else "node")
+            } else {
+                id
+            }
             taken += fresh
             renamed[id] = fresh
         }
@@ -296,7 +362,8 @@ class DiagramDocument private constructor(val json: JsonObject) {
     }
 
     /** Duplicate: a copy of [ids] pasted into the same diagram. */
-    fun duplicate(ids: Set<String>): Pair<DiagramDocument, Set<String>>? = copy(ids)?.let { paste(it) }
+    fun duplicate(ids: Set<String>): Pair<DiagramDocument, Set<String>>? =
+        copy(ids)?.let { paste(it) }
 
     // ---- the check --------------------------------------------------------
 
@@ -307,12 +374,20 @@ class DiagramDocument private constructor(val json: JsonObject) {
         if (version != 1) errors += "version is $version, and only 1 is supported"
         val byId = mutableMapOf<String, JsonObject>()
         for (node in nodes) {
-            if (node.id.isBlank()) errors += "a node has an empty id"
-            else if (byId.put(node.id, node) != null) errors += "node id \"${node.id}\" is used twice"
+            if (node.id.isBlank()) {
+                errors += "a node has an empty id"
+            } else if (byId.put(node.id, node) !=
+                null
+            ) {
+                errors += "node id \"${node.id}\" is used twice"
+            }
         }
         for (node in nodes) {
             val ref = node["ref"] as? JsonObject ?: continue
-            if (ref.string("path").isNullOrBlank()) errors += "node \"${node.id}\" has a ref with an empty path"
+            if (ref.string("path").isNullOrBlank()) {
+                errors +=
+                    "node \"${node.id}\" has a ref with an empty path"
+            }
             if (ref["line"]?.jsonPrimitive?.intOrNull == 0) {
                 errors += "node \"${node.id}\" has a ref to line 0, and lines are counted from 1"
             }
@@ -323,26 +398,39 @@ class DiagramDocument private constructor(val json: JsonObject) {
             }
         }
         if (legend.size > Diagram.LEGEND_HUES.size) {
-            errors += "the legend has ${legend.size} entries, and there are only ${Diagram.LEGEND_HUES.size} colours"
+            errors +=
+                "the legend has ${legend.size} entries, and there are only ${Diagram.LEGEND_HUES.size} colours"
         }
         val legendIds = mutableSetOf<String>()
         for (entry in legend) {
-            if (entry.id.isBlank()) errors += "a legend entry has an empty id"
-            else if (!legendIds.add(entry.id)) errors += "legend id \"${entry.id}\" is used twice"
+            if (entry.id.isBlank()) {
+                errors += "a legend entry has an empty id"
+            } else if (!legendIds.add(entry.id)) {
+                errors += "legend id \"${entry.id}\" is used twice"
+            }
             if (entry.string("label").isNullOrBlank()) {
                 errors += "legend entry \"${entry.id}\" has no label: say what its colour means"
             }
         }
         for (node in nodes) {
             val category = node.string("category") ?: continue
-            if (category !in legendIds) errors += "node \"${node.id}\" has category \"$category\", which is not in the legend"
+            if (category !in
+                legendIds
+            ) {
+                errors +=
+                    "node \"${node.id}\" has category \"$category\", which is not in the legend"
+            }
         }
         for (node in nodes) {
             val parent = node.string("parent") ?: continue
             val found = byId[parent]
-            if (found == null) errors += "node \"${node.id}\" names parent \"$parent\", which is not a node"
-            else if (found.string("kind") != "group") {
-                errors += "node \"${node.id}\" names parent \"$parent\", which is not a group (give it \"kind\": \"group\")"
+            if (found ==
+                null
+            ) {
+                errors += "node \"${node.id}\" names parent \"$parent\", which is not a node"
+            } else if (found.string("kind") != "group") {
+                errors +=
+                    "node \"${node.id}\" names parent \"$parent\", which is not a group (give it \"kind\": \"group\")"
             }
         }
         for (group in nodes.filter { it.string("kind") == "group" }) {
@@ -362,7 +450,12 @@ class DiagramDocument private constructor(val json: JsonObject) {
             val id = edge.id
             if (id.isNotEmpty() && !edgeIds.add(id)) errors += "edge id \"$id\" is used twice"
             for (end in listOf(edge.string("source"), edge.string("target"))) {
-                if (end !in byId) errors += "edge ${edge.string("source")} → ${edge.string("target")} names \"$end\", which is not a node"
+                if (end !in
+                    byId
+                ) {
+                    errors +=
+                        "edge ${edge.string("source")} → ${edge.string("target")} names \"$end\", which is not a node"
+                }
             }
         }
         return errors
@@ -384,8 +477,11 @@ class DiagramDocument private constructor(val json: JsonObject) {
         return false
     }
 
-    private fun with(key: String, value: JsonElement) = DiagramDocument(JsonObject(json + (key to value)))
+    private fun with(key: String, value: JsonElement) =
+        DiagramDocument(JsonObject(json + (key to value)))
+
     private fun withNodes(list: List<JsonObject>) = with("nodes", JsonArray(list))
+
     private fun withEdges(list: List<JsonObject>) = with("edges", JsonArray(list))
 
     /**
@@ -405,7 +501,14 @@ class DiagramDocument private constructor(val json: JsonObject) {
         val out = json.edit {
             put("nodes", JsonArray(nodes.map { ordered(it, NODE_KEYS) }))
             put("edges", JsonArray(fixedEdges.map { ordered(it, EDGE_KEYS) }))
-            if (legend.isEmpty()) remove("legend") else put("legend", JsonArray(legend.map { ordered(it, LEGEND_KEYS) }))
+            if (legend.isEmpty()) {
+                remove("legend")
+            } else {
+                put(
+                    "legend",
+                    JsonArray(legend.map { ordered(it, LEGEND_KEYS) })
+                )
+            }
             putIfAbsent("version", JsonPrimitive(1))
             putIfAbsent("title", JsonPrimitive(""))
             putIfAbsent("direction", JsonPrimitive("LR"))
@@ -416,7 +519,18 @@ class DiagramDocument private constructor(val json: JsonObject) {
     companion object {
         private val GRAPH_KEYS = listOf("version", "title", "direction", "legend", "nodes", "edges")
         private val NODE_KEYS = listOf(
-            "id", "label", "kind", "parent", "tag", "notes", "ref", "folder", "status", "category", "position", "size",
+            "id",
+            "label",
+            "kind",
+            "parent",
+            "tag",
+            "notes",
+            "ref",
+            "folder",
+            "status",
+            "category",
+            "position",
+            "size"
         )
         private val EDGE_KEYS = listOf("id", "source", "target", "label", "style")
         private val LEGEND_KEYS = listOf("id", "label")
@@ -433,18 +547,20 @@ class DiagramDocument private constructor(val json: JsonObject) {
          * [diagram] is read here too, so a file of the wrong shape fails now
          * rather than wherever the diagram is first used.
          */
-        fun parse(text: String) = DiagramDocument(Json.parseToJsonElement(text).jsonObject).also { it.diagram }
+        fun parse(text: String) =
+            DiagramDocument(Json.parseToJsonElement(text).jsonObject).also { it.diagram }
 
         /** A new, empty diagram. */
-        fun new(title: String, direction: Diagram.Direction = Diagram.Direction.LR) = DiagramDocument(
-            buildJsonObject {
-                put("version", JsonPrimitive(1))
-                put("title", JsonPrimitive(title))
-                put("direction", JsonPrimitive(direction.name))
-                put("nodes", JsonArray(emptyList()))
-                put("edges", JsonArray(emptyList()))
-            },
-        )
+        fun new(title: String, direction: Diagram.Direction = Diagram.Direction.LR) =
+            DiagramDocument(
+                buildJsonObject {
+                    put("version", JsonPrimitive(1))
+                    put("title", JsonPrimitive(title))
+                    put("direction", JsonPrimitive(direction.name))
+                    put("nodes", JsonArray(emptyList()))
+                    put("edges", JsonArray(emptyList()))
+                }
+            )
 
         /** `<prefix>-<n>` for the smallest n not taken. */
         fun freeId(taken: Collection<String>, prefix: String): String {
@@ -459,7 +575,8 @@ class DiagramDocument private constructor(val json: JsonObject) {
 
         private val JsonObject.id: String get() = string("id").orEmpty()
 
-        private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
+        private fun JsonObject.string(key: String): String? =
+            (this[key] as? JsonPrimitive)?.contentOrNull
 
         private fun JsonObject.edit(block: MutableMap<String, JsonElement>.() -> Unit) =
             JsonObject(LinkedHashMap(this).apply(block))

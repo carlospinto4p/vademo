@@ -12,6 +12,9 @@ import com.cpinto.vademo.kb.DiagramClip
 import com.cpinto.vademo.kb.DiagramDocument
 import com.cpinto.vademo.kb.Position
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -20,9 +23,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.IOException
-import javax.inject.Inject
 
 data class DiagramState(
     val title: String = "",
@@ -46,7 +46,7 @@ data class DiagramState(
     /** Set once the diagram's file has been deleted, so the screen can close. */
     val deleted: Boolean = false,
     /** A one-off message for the snackbar. */
-    val message: String? = null,
+    val message: String? = null
 )
 
 /**
@@ -66,13 +66,15 @@ class DiagramViewModel @Inject constructor(
     private val repository: KbRepository,
     private val placesStore: DiagramMoves,
     private val clipboard: DiagramClipboard,
-    private val writes: BackgroundWrites,
+    private val writes: BackgroundWrites
 ) : ViewModel() {
 
     val kbName: String = checkNotNull(savedState["kb"])
+
     /** The diagram's file name, without `.json`. */
     val name: String = checkNotNull(savedState["name"])
     private val kb = repository.knowledgeBase(kbName)
+
     /** Null when [name] is not a plain file name; then nothing is read or written. */
     private val file = kb.diagramFile(name)
 
@@ -82,9 +84,11 @@ class DiagramViewModel @Inject constructor(
     private var doc: DiagramDocument? = null
     private val undo = ArrayDeque<DiagramDocument>()
     private val redo = ArrayDeque<DiagramDocument>()
+
     /** The file's text when last read or written here; different text on disk means something else wrote it. */
     private var seen: String? = null
     private var pendingSave: Job? = null
+
     /**
      * An edit not yet written. Kept apart from [pendingSave] because the
      * view model's scope, and with it that job, is cancelled before
@@ -122,6 +126,7 @@ class DiagramViewModel @Inject constructor(
         val text = readOrNull(file)
         val (loaded, error) = when (text) {
             null -> null to "the file is missing or could not be opened."
+
             else -> try {
                 DiagramDocument.parse(text) to null
             } catch (e: IllegalArgumentException) {
@@ -162,7 +167,9 @@ class DiagramViewModel @Inject constructor(
         val unknown = paths.filter { it !in refNotes }.distinct()
         if (unknown.isEmpty()) return
         val all by lazy { kb.allNotes() }
-        refNotes = refNotes + unknown.associateWith { path -> kb.noteAt(path) { all }?.let(kb::relativePath) }
+        refNotes =
+            refNotes +
+            unknown.associateWith { path -> kb.noteAt(path) { all }?.let(kb::relativePath) }
     }
 
     private fun notesOf(diagram: Diagram): Map<String, String> = diagram.nodes.mapNotNull { node ->
@@ -170,7 +177,11 @@ class DiagramViewModel @Inject constructor(
         node.id to note
     }.toMap()
 
-    private fun publish(document: DiagramDocument, editable: Boolean = _state.value.editable, message: String? = null) {
+    private fun publish(
+        document: DiagramDocument,
+        editable: Boolean = _state.value.editable,
+        message: String? = null
+    ) {
         val diagram = document.diagram
         val refs = refsOf(diagram)
         if (refs.any { it !in refNotes }) {
@@ -191,7 +202,7 @@ class DiagramViewModel @Inject constructor(
                 canUndo = undo.isNotEmpty(),
                 canRedo = redo.isNotEmpty(),
                 problems = document.problems(),
-                message = message ?: it.message,
+                message = message ?: it.message
             )
         }
     }
@@ -230,9 +241,14 @@ class DiagramViewModel @Inject constructor(
         scheduleSave()
     }
 
-    fun startConnecting(from: String) = _state.update { it.copy(connectingFrom = from, selected = emptySet()) }
+    fun startConnecting(from: String) =
+        _state.update { it.copy(connectingFrom = from, selected = emptySet()) }
 
     fun cancelConnecting() = _state.update { it.copy(connectingFrom = null) }
+
+    /** Whether a tap now would open a box, rather than end an arrow or add to a selection. */
+    val tapOpens: Boolean get() = _state.value.connectingFrom == null &&
+        _state.value.selected.isEmpty()
 
     /**
      * A tap on a box: while an arrow is being drawn it ends the arrow there;
@@ -240,9 +256,6 @@ class DiagramViewModel @Inject constructor(
      * out; otherwise the box's note opens when it links to one. Returns the
      * note's path to open, if any.
      */
-    /** Whether a tap now would open a box, rather than end an arrow or add to a selection. */
-    val tapOpens: Boolean get() = _state.value.connectingFrom == null && _state.value.selected.isEmpty()
-
     fun tap(id: String): String? {
         val now = _state.value
         val from = now.connectingFrom
@@ -252,7 +265,9 @@ class DiagramViewModel @Inject constructor(
             return null
         }
         if (now.selected.isNotEmpty()) {
-            _state.update { it.copy(selected = if (id in it.selected) it.selected - id else it.selected + id) }
+            _state.update {
+                it.copy(selected = if (id in it.selected) it.selected - id else it.selected + id)
+            }
             return null
         }
         return now.notes[id]
@@ -286,7 +301,9 @@ class DiagramViewModel @Inject constructor(
         val parentOf = diagram.nodes.associate { it.id to it.parent }
         val selected = _state.value.selected
         val outer = selected.filter { id ->
-            generateSequence(parentOf[id]) { parentOf[it] }.take(diagram.nodes.size).none { it in selected }
+            generateSequence(parentOf[id]) { parentOf[it] }.take(diagram.nodes.size).none {
+                it in selected
+            }
         }
         _state.update { s ->
             val moves = s.moves.toMutableMap()
@@ -317,7 +334,9 @@ class DiagramViewModel @Inject constructor(
     fun copy(ids: Set<String>) {
         val clip = doc?.copy(ids) ?: return
         clipboard.clip = clip
-        _state.update { it.copy(canPaste = true, selected = emptySet(), message = copied(clip.size)) }
+        _state.update {
+            it.copy(canPaste = true, selected = emptySet(), message = copied(clip.size))
+        }
     }
 
     fun cut(ids: Set<String>) {
@@ -325,7 +344,9 @@ class DiagramViewModel @Inject constructor(
         edit { d -> d.cut(ids)?.also { clip = it.second }?.first ?: d }
         clip?.let { c ->
             clipboard.clip = c
-            _state.update { it.copy(canPaste = true, selected = emptySet(), message = copied(c.size)) }
+            _state.update {
+                it.copy(canPaste = true, selected = emptySet(), message = copied(c.size))
+            }
         }
     }
 
@@ -383,7 +404,10 @@ class DiagramViewModel @Inject constructor(
         }
         val onDisk = readOrNull(file)
         if (onDisk != seen) {
-            read(message = "The diagram changed on disk, so your last edit was not saved. It now shows the new version.")
+            read(
+                message = "The diagram changed on disk, so your last edit was not saved. It " +
+                    "now shows the new version."
+            )
             return@withContext
         }
         val text = document.toText()

@@ -20,7 +20,9 @@ fun columnWidths(min: List<Int>, max: List<Int>, available: Int): List<Int> {
     val spare = available - min.sum()
     val slack = wanted.zip(min) { w, n -> w - n }
     val totalSlack = slack.sum()
-    val widths = min.indices.map { min[it] + (spare.toLong() * slack[it] / totalSlack).toInt() }.toMutableList()
+    val widths =
+        min.indices.map { min[it] + (spare.toLong() * slack[it] / totalSlack).toInt() }
+            .toMutableList()
     // Rounding down leaves a few pixels over; the column wanting most takes them.
     widths[slack.indices.maxBy { slack[it] }] += available - widths.sum()
     return widths

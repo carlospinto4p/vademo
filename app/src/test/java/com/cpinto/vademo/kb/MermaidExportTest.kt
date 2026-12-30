@@ -17,7 +17,7 @@ class MermaidExportTest {
                 {"id":"empty","label":"Later","kind":"group"}],
               "edges":[
                 {"source":"web","target":"api","label":"HTTPS"},
-                {"source":"api","target":"web","style":"dashed"}]}""",
+                {"source":"api","target":"web","style":"dashed"}]}"""
         )
         assertEquals(
             listOf(
@@ -31,9 +31,9 @@ class MermaidExportTest {
                 "  end",
                 "  n3[\"Later\"]",
                 "  n0 -->|\"HTTPS\"| n2",
-                "  n2 -.-> n0",
+                "  n2 -.-> n0"
             ).joinToString("\n"),
-            MermaidExport.chart(d),
+            MermaidExport.chart(d)
         )
     }
 
@@ -41,7 +41,7 @@ class MermaidExportTest {
     fun `a box says what its colour means in the legend`() {
         val d = Diagram.parse(
             """{"legend":[{"id":"ext","label":"Third <party>"}],
-              "nodes":[{"id":"pay","label":"Stripe","status":"added","category":"ext"},{"id":"db"}]}""",
+              "nodes":[{"id":"pay","label":"Stripe","status":"added","category":"ext"},{"id":"db"}]}"""
         )
         val chart = MermaidExport.chart(d)
         assertTrue("  n0[\"Stripe<br/>[added]<br/>(Third #lt;party#gt;)\"]" in chart, chart)
@@ -55,7 +55,7 @@ class MermaidExportTest {
                 {"id":"out","label":"Cloud","kind":"group"},
                 {"id":"in","label":"Cluster","kind":"group","parent":"out"},
                 {"id":"api","label":"API","parent":"in"},
-                {"id":"lb","label":"LB","parent":"out"}]}""",
+                {"id":"lb","label":"LB","parent":"out"}]}"""
         )
         assertEquals(
             listOf(
@@ -65,9 +65,9 @@ class MermaidExportTest {
                 "      n2[\"API\"]",
                 "    end",
                 "    n3[\"LB\"]",
-                "  end",
+                "  end"
             ).joinToString("\n"),
-            MermaidExport.chart(d),
+            MermaidExport.chart(d)
         )
     }
 
@@ -75,7 +75,7 @@ class MermaidExportTest {
     fun `text that would break the chart is escaped`() {
         val d = Diagram.parse(
             """{"direction":"TB","nodes":[{"id":"a","label":"say \"hi\" <b>"},{"id":"b"}],
-              "edges":[{"source":"a","target":"b","label":"x|y"}]}""",
+              "edges":[{"source":"a","target":"b","label":"x|y"}]}"""
         )
         val chart = MermaidExport.chart(d)
         assertTrue(chart.startsWith("flowchart TB\n"), chart)
@@ -86,7 +86,12 @@ class MermaidExportTest {
 
     @Test
     fun `a box whose parent is not a group is written at the top level, not dropped`() {
-        val chart = MermaidExport.chart(Diagram.parse("""{"nodes":[{"id":"a","parent":"nowhere"},{"id":"b","parent":"a"}]}"""))
+        val chart =
+            MermaidExport.chart(
+                Diagram.parse(
+                    """{"nodes":[{"id":"a","parent":"nowhere"},{"id":"b","parent":"a"}]}"""
+                )
+            )
         assertTrue("  n0[\"a\"]" in chart && "  n1[\"b\"]" in chart, chart)
     }
 

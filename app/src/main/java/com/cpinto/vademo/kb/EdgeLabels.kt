@@ -26,7 +26,12 @@ object EdgeLabels {
     private const val MARGIN = 2.0
 
     /** One label to place: the arrow it is on, as points, where it would go, and its size. */
-    data class Label(val path: List<Position>, val preferred: Position, val width: Double, val height: Double)
+    data class Label(
+        val path: List<Position>,
+        val preferred: Position,
+        val width: Double,
+        val height: Double
+    )
 
     /** The arrow from [start] along [pieces] as points, each curve sampled into short straight runs. */
     fun points(start: Position, pieces: List<EdgeRoute.Piece>): List<Position> {
@@ -34,6 +39,7 @@ object EdgeLabels {
         for (piece in pieces) {
             when (piece) {
                 is EdgeRoute.Piece.Line -> points += piece.to
+
                 is EdgeRoute.Piece.Curve -> {
                     val from = points.last()
                     for (i in 1..CURVE_STEPS) {
@@ -44,8 +50,10 @@ object EdgeLabels {
                         val c = 3 * u * t * t
                         val d = t * t * t
                         points += Position(
-                            a * from.x + b * piece.control1.x + c * piece.control2.x + d * piece.to.x,
-                            a * from.y + b * piece.control1.y + c * piece.control2.y + d * piece.to.y,
+                            a * from.x + b * piece.control1.x + c * piece.control2.x +
+                                d * piece.to.x,
+                            a * from.y + b * piece.control1.y + c * piece.control2.y +
+                                d * piece.to.y
                         )
                     }
                 }
@@ -68,11 +76,16 @@ object EdgeLabels {
             if (spots.isEmpty()) return@map label.preferred.also { taken += rect(it, label) }
             val home = spots.minBy { (_, at) -> distance(at, label.preferred) }.first
             // The preferred spot first, then outwards along the arrow; the first spot nothing covers wins.
-            val ordered = listOf(label.preferred) + spots.sortedBy { (along, _) -> abs(along - home) }.map { it.second }
+            val ordered =
+                listOf(label.preferred) +
+                    spots.sortedBy { (along, _) -> abs(along - home) }.map { it.second }
             var best = label.preferred
             var least = Double.MAX_VALUE
             for (at in ordered) {
-                val area = rect(at, label).let { r -> boxes.sumOf { overlap(r, it) } + taken.sumOf { overlap(r, it) } }
+                val area =
+                    rect(at, label).let { r ->
+                        boxes.sumOf { overlap(r, it) } + taken.sumOf { overlap(r, it) }
+                    }
                 if (area < least) {
                     least = area
                     best = at
@@ -105,7 +118,7 @@ object EdgeLabels {
         at.x - label.width / 2 - MARGIN,
         at.y - label.height / 2 - MARGIN,
         label.width + MARGIN * 2,
-        label.height + MARGIN * 2,
+        label.height + MARGIN * 2
     )
 
     private fun overlap(a: Placed, b: Placed): Double {

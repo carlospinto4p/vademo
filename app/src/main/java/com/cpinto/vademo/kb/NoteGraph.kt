@@ -4,7 +4,13 @@ package com.cpinto.vademo.kb
  * One note on the map. [folder] is its top-level folder, or `""` for the root
  * `index.md`; [type] is its frontmatter `type`, if any.
  */
-data class GraphNote(val name: String, val title: String, val folder: String, val path: String, val type: String? = null) {
+data class GraphNote(
+    val name: String,
+    val title: String,
+    val folder: String,
+    val path: String,
+    val type: String? = null
+) {
     /** A source note: in `sources/`, or of type `source`. The map can leave these out. */
     val isSource: Boolean get() = folder == SOURCES || type == SOURCES.removeSuffix("s")
 
@@ -43,7 +49,7 @@ data class NoteGraph(val notes: List<GraphNote>, val links: List<Pair<Int, Int>>
         val at = kept.withIndex().associate { (i, note) -> note to i }
         return NoteGraph(
             kept.map { notes[it] },
-            links.mapNotNull { (a, b) -> at[a]?.let { p -> at[b]?.let { q -> p to q } } },
+            links.mapNotNull { (a, b) -> at[a]?.let { p -> at[b]?.let { q -> p to q } } }
         )
     }
 
@@ -56,7 +62,7 @@ data class NoteGraph(val notes: List<GraphNote>, val links: List<Pair<Int, Int>>
                     title = note.title,
                     folder = if ('/' in note.path) note.path.substringBefore('/') else "",
                     path = note.path,
-                    type = note.type,
+                    type = note.type
                 )
             }
             val byName = notes.withIndex().associate { (i, note) -> note.name to i }

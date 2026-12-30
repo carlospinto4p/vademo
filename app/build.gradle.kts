@@ -16,8 +16,8 @@ android {
         applicationId = "com.cpinto.vademo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 113
-        versionName = "0.31.10"
+        versionCode = 114
+        versionName = "0.31.11"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -62,7 +62,7 @@ android {
                 "META-INF/*.SF",
                 "META-INF/*.RSA",
                 "META-INF/*.DSA",
-                "plugin.properties",
+                "plugin.properties"
             )
         }
     }

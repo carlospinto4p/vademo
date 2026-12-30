@@ -21,6 +21,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cpinto.vademo.data.SettingsRepository
+import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
 import org.junit.After
@@ -30,8 +32,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.time.LocalDate
 
 /**
  * The reading and editing workflow on a real device, from the home screen:
@@ -65,19 +65,19 @@ class ReadAndEditTest {
             note(
                 "Orchard desktop app",
                 "idea",
-                "Scored with the method below.\n\n[[business-idea-scorecard|the scorecard]]\n\n![[scoring]]\n",
-            ),
+                "Scored with the method below.\n\n[[business-idea-scorecard|the scorecard]]\n\n![[scoring]]\n"
+            )
         )
         write(
             "ideas/business-idea-scorecard.md",
-            note("Business idea scorecard", "concept", "Seven criteria.", tags = "[scoring]"),
+            note("Business idea scorecard", "concept", "Seven criteria.", tags = "[scoring]")
         )
         write(
             ".graphs/scoring.json",
             """{ "title": "How an idea is scored", "direction": "LR",
                  "nodes": [ { "id": "idea", "label": "An idea" },
                             { "id": "card", "label": "The scorecard", "ref": { "path": "business-idea-scorecard.md" } } ],
-                 "edges": [ { "source": "idea", "target": "card", "label": "scored by" } ] }""",
+                 "edges": [ { "source": "idea", "target": "card", "label": "scored by" } ] }"""
         )
         Git.init().setInitialBranch("main").setDirectory(kb).call().use { git ->
             git.add().addFilepattern(".").call()
@@ -105,10 +105,13 @@ class ReadAndEditTest {
 
         compose.onNodeWithContentDescription("Edit").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Seven criteria.", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Seven criteria.", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNode(hasText("Seven criteria.", substring = true))
-            .performTextReplacement(note("Business idea scorecard", "concept", "Eight criteria now."))
+            .performTextReplacement(
+                note("Business idea scorecard", "concept", "Eight criteria now.")
+            )
         val before = LocalDate.now()
         compose.onNodeWithContentDescription("Save").performClick()
 
@@ -131,17 +134,24 @@ class ReadAndEditTest {
             "cost of building a first version is a few weekends of work at most."
         write(
             "ideas/scores.md",
-            note("Scores", "concept", "| Criterion | Score | Reasons |\n|---|---|---|\n| Demand | four | $reasons |\n"),
+            note(
+                "Scores",
+                "concept",
+                "| Criterion | Score | Reasons |\n|---|---|---|\n| Demand | four | $reasons |\n"
+            )
         )
         compose.openNotes()
         compose.onNodeWithText("ideas").performClick()
         compose.onNodeWithText("Scores").performClick()
         // A cell's text keeps the spaces around it in the markdown.
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Demand", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Demand", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
         }
-        val score = compose.onNodeWithText("four", substring = true).fetchSemanticsNode().boundsInRoot
-        val reason = compose.onNodeWithText(reasons, substring = true).fetchSemanticsNode().boundsInRoot
+        val score =
+            compose.onNodeWithText("four", substring = true).fetchSemanticsNode().boundsInRoot
+        val reason =
+            compose.onNodeWithText(reasons, substring = true).fetchSemanticsNode().boundsInRoot
         val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
         // The reasons wrap inside the screen instead of running off it. Equal
         // columns left their text less than a third of the screen, padding
@@ -153,8 +163,14 @@ class ReadAndEditTest {
 
     @Test
     fun startANoteFromATemplateThenSaveIt() {
-        write("templates/note.md", "---\ntitle: <Title>\ntype: concept\nstatus: draft\ntags: []\ncreated: YYYY-MM-DD\nupdated: YYYY-MM-DD\n---\n\n# <Title>\n\nHub: [[<topic-hub>]]\n\n<One idea.>\n")
-        write("templates/question.md", "---\ntitle: <The question>\ntype: question\n---\n\n# <The question>\n")
+        write(
+            "templates/note.md",
+            "---\ntitle: <Title>\ntype: concept\nstatus: draft\ntags: []\ncreated: YYYY-MM-DD\nupdated: YYYY-MM-DD\n---\n\n# <Title>\n\nHub: [[<topic-hub>]]\n\n<One idea.>\n"
+        )
+        write(
+            "templates/question.md",
+            "---\ntitle: <The question>\ntype: question\n---\n\n# <The question>\n"
+        )
         compose.openNotes()
         compose.onNodeWithText("ideas").performClick()
         compose.onNodeWithText("New note", useUnmergedTree = true).performClick()
@@ -164,23 +180,28 @@ class ReadAndEditTest {
         compose.onNode(hasSetTextAction() and hasText("orchard")).assertIsDisplayed()
         compose.onNodeWithText("Create").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("There is already a note named orchard", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("There is already a note named orchard", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
         }
 
-        compose.onNode(hasSetTextAction() and hasText("Orchard")).performTextReplacement("Pricing: one-off or yearly")
+        compose.onNode(hasSetTextAction() and hasText("Orchard")).performTextReplacement(
+            "Pricing: one-off or yearly"
+        )
         // The dates are filled in from here, when the note is made, to Save.
         val before = LocalDate.now()
         compose.onNodeWithText("Create").performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("New note")).fetchSemanticsNodes().isNotEmpty() &&
-                compose.onAllNodes(hasText("# Pricing: one-off or yearly", substring = true)).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(hasText("# Pricing: one-off or yearly", substring = true))
+                    .fetchSemanticsNodes().isNotEmpty()
         }
         // Nothing is written until Save.
         val file = File(kb, "ideas/pricing-one-off-or-yearly.md")
         assertTrue(!file.exists())
         compose.onNodeWithContentDescription("Save").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Pricing: one-off or yearly")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Pricing: one-off or yearly"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
 
         val saved = file.readText()
@@ -198,7 +219,8 @@ class ReadAndEditTest {
         compose.onNode(hasSetTextAction() and hasText("Title")).performTextInput("Scratch")
         compose.onNodeWithText("Create").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("# Scratch", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("# Scratch", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("Discard").performClick()
@@ -214,32 +236,44 @@ class ReadAndEditTest {
         compose.onNodeWithText("ideas").performClick()
         compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below."))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("Forward").assertIsNotEnabled()
 
         // From a note, by a link, then back and forward.
         compose.onNodeWithText("the scorecard").performClick()
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Seven criteria.")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText("Seven criteria.")).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithContentDescription("Back").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below."))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("Forward").assertIsEnabled().performClick()
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Seven criteria.")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText("Seven criteria.")).fetchSemanticsNodes().isNotEmpty()
+        }
 
         // From a note to the diagram it embeds, back to the note, forward to the diagram.
         compose.onNodeWithContentDescription("Back").performClick()
-        compose.onNode(hasContentDescription("Diagram: How an idea is scored")).performScrollTo().performClick()
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("scored by")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasContentDescription("Diagram: How an idea is scored"))
+            .performScrollTo().performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText("scored by")).fetchSemanticsNodes().isNotEmpty()
+        }
         // Opening something new forgot the scorecard as the way forward.
         compose.onNodeWithContentDescription("Forward").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Back").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below."))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("Forward").performClick()
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("scored by")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText("scored by")).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test
@@ -247,7 +281,9 @@ class ReadAndEditTest {
         val folders = { compose.onAllNodes(hasText("ideas")).fetchSemanticsNodes().isNotEmpty() }
         // The knowledge base's own title has its name too, but only the home screen's row can be tapped.
         val home = {
-            compose.onAllNodes(hasText("kb-distributed-systems") and hasClickAction() and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(
+                hasText("kb-distributed-systems") and hasClickAction() and isEnabled()
+            ).fetchSemanticsNodes().isNotEmpty()
         }
         compose.openNotes()
         compose.waitUntil(5_000, folders)
@@ -259,7 +295,9 @@ class ReadAndEditTest {
 
         // Back reaches the home screen, and leaving from there starts there next time.
         compose.onNodeWithContentDescription("Back").performClick()
-        compose.waitUntil(5_000) { compose.onAllNodes(hasContentDescription("Settings")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasContentDescription("Settings")).fetchSemanticsNodes().isNotEmpty()
+        }
         scenario?.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         compose.waitUntil(5_000, home)
@@ -269,7 +307,9 @@ class ReadAndEditTest {
     @Test
     fun openANoteFromTheMap() {
         compose.openKnowledgeBase()
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Map")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText("Map")).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Map").performClick()
         // The map starts folded: the index and one box per topic, which a tap opens in place.
         compose.waitUntil(5_000) {
@@ -282,7 +322,8 @@ class ReadAndEditTest {
         }
         compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below."))
+                .fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -292,15 +333,18 @@ class ReadAndEditTest {
         compose.onNodeWithText("ideas").performClick()
         compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below."))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("Show on map").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Around Orchard desktop app")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Around Orchard desktop app"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         // Its links, one and two steps away, every one drawn as a note.
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Business idea scorecard")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Business idea scorecard"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Business").assertExists()
         compose.onNodeWithText("Business idea scorecard").performClick()
@@ -329,9 +373,11 @@ class ReadAndEditTest {
         compose.onNodeWithText("ideas").performClick()
         compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasContentDescription("Diagram: How an idea is scored")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasContentDescription("Diagram: How an idea is scored"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNode(hasContentDescription("Diagram: How an idea is scored")).performScrollTo().performClick()
+        compose.onNode(hasContentDescription("Diagram: How an idea is scored"))
+            .performScrollTo().performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("scored by")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -349,7 +395,8 @@ class ReadAndEditTest {
         }
         compose.onNodeWithText("Orchard desktop app").performScrollTo().performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below."))
+                .fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -362,7 +409,8 @@ class ReadAndEditTest {
         }
         compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below."))
+                .fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -375,7 +423,8 @@ class ReadAndEditTest {
         }
         compose.onNodeWithText("scoring").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Business idea scorecard")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Business idea scorecard"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNode(hasSetTextAction()).assert(hasText("kb:distributed-systems tag:scoring"))
         compose.onNodeWithText("Orchard desktop app").assertDoesNotExist()
@@ -403,12 +452,14 @@ class ReadAndEditTest {
         compose.onNodeWithText("ideas").performClick()
         compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below."))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         // The type chip, labelled with the type alone.
         compose.onNodeWithText("idea").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("kb:distributed-systems type:idea")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("kb:distributed-systems type:idea"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Orchard desktop app").assertIsDisplayed()
         compose.onNodeWithText("Business idea scorecard").assertDoesNotExist()
@@ -421,7 +472,8 @@ class ReadAndEditTest {
         compose.onNodeWithContentDescription("Search").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("criteria")
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Business idea scorecard")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Business idea scorecard"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Business idea scorecard").performClick()
         compose.waitUntil(5_000) {
@@ -434,7 +486,9 @@ class ReadAndEditTest {
         compose.openNotes()
         compose.onNodeWithContentDescription("Search").performClick()
         // The field starts with the knowledge base's own filter.
-        compose.onNode(hasSetTextAction()).assert(hasText("kb:distributed-systems ", substring = true))
+        compose.onNode(hasSetTextAction()).assert(
+            hasText("kb:distributed-systems ", substring = true)
+        )
         compose.onNode(hasSetTextAction()).performTextInput("type:idea")
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Orchard desktop app")).fetchSemanticsNodes().isNotEmpty()
@@ -461,11 +515,13 @@ class ReadAndEditTest {
         }
         compose.onNodeWithText("Scoring notes").performScrollTo().performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Business idea scorecard")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Business idea scorecard"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
 
         compose.onNodeWithContentDescription("Clear search").performClick()
-        compose.onNodeWithContentDescription("Delete Scoring notes").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Delete Scoring notes")
+            .performScrollTo().performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText("Scoring notes")).fetchSemanticsNodes().isEmpty()
         }
@@ -475,10 +531,13 @@ class ReadAndEditTest {
     fun settingsRefusesTwoAddressesEndingInTheSameName() {
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasContentDescription("Remove kb-distributed-systems")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasContentDescription("Remove kb-distributed-systems"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         val add = hasSetTextAction() and hasText("Add by address")
-        compose.onNode(add).performScrollTo().performTextInput("someone-else/kb-distributed-systems")
+        compose.onNode(add).performScrollTo().performTextInput(
+            "someone-else/kb-distributed-systems"
+        )
         compose.onNodeWithContentDescription("Add knowledge base").performClick()
         compose.onNodeWithText("only one can be synced", substring = true).assertIsDisplayed()
 
@@ -488,7 +547,7 @@ class ReadAndEditTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals(
             listOf("https://github.com/carlospinto4p/kb-distributed-systems.git"),
-            runBlocking { SettingsRepository(context).current() }.repoUrls,
+            runBlocking { SettingsRepository(context).current() }.repoUrls
         )
     }
 
@@ -496,9 +555,13 @@ class ReadAndEditTest {
     fun settingsAddsAndRemovesKnowledgeBasesAsRows() {
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasContentDescription("Remove kb-distributed-systems")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasContentDescription("Remove kb-distributed-systems"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNode(hasSetTextAction() and hasText("Add by address")).performScrollTo().performTextInput("a/kb-x")
+        compose.onNode(hasSetTextAction() and hasText("Add by address"))
+            .performScrollTo().performTextInput(
+                "a/kb-x"
+            )
         compose.onNodeWithContentDescription("Add knowledge base").performClick()
         compose.onNodeWithContentDescription("Remove kb-x").assertIsDisplayed()
         compose.onNodeWithContentDescription("Remove kb-distributed-systems").performClick()
@@ -510,7 +573,8 @@ class ReadAndEditTest {
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.waitUntil(5_000) {
-            runBlocking { SettingsRepository(context).current() }.repoUrls == listOf("https://github.com/a/kb-x.git")
+            runBlocking { SettingsRepository(context).current() }.repoUrls ==
+                listOf("https://github.com/a/kb-x.git")
         }
     }
 
@@ -520,13 +584,15 @@ class ReadAndEditTest {
         compose.onNodeWithText("ideas").performClick()
         compose.onNodeWithText("Orchard desktop app").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below."))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         // A sync removed it while it was on screen.
         File(kb, "ideas/orchard.md").delete()
         compose.onNodeWithContentDescription("Edit").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("This note no longer exists", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("This note no longer exists", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("Save").assertIsNotEnabled()
     }
@@ -538,7 +604,8 @@ class ReadAndEditTest {
         compose.onNodeWithText("Orchard desktop app").performClick()
         compose.onNodeWithContentDescription("Edit").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Scored with the method below.", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Scored with the method below.", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNode(hasText("Scored with the method below.", substring = true))
             .performTextReplacement(note("Orchard desktop app", "idea", "Edited while a sync ran."))
@@ -547,7 +614,8 @@ class ReadAndEditTest {
         compose.onNodeWithContentDescription("Save").performClick()
 
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("Not saved", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Not saved", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         val onDisk = File(kb, "ideas/orchard.md").readText()
         assertTrue(onDisk, !onDisk.contains("Edited while a sync ran."))
@@ -561,10 +629,12 @@ class ReadAndEditTest {
         Git.open(kb).use { git ->
             git.branchCreate().setName("github").call()
             index.writeText(note("Business", "hub", "Phone."))
-            git.commit().setAll(true).setMessage("phone").setAuthor("Test", "test@example.invalid").call()
+            git.commit().setAll(true)
+                .setMessage("phone").setAuthor("Test", "test@example.invalid").call()
             git.checkout().setName("github").call()
             index.writeText(note("Business", "hub", "GitHub."))
-            git.commit().setAll(true).setMessage("github").setAuthor("Test", "test@example.invalid").call()
+            git.commit().setAll(true)
+                .setMessage("github").setAuthor("Test", "test@example.invalid").call()
             git.checkout().setName("main").call()
             git.merge().include(git.repository.resolve("github")).call()
         }

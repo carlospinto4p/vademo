@@ -20,24 +20,22 @@ import androidx.compose.ui.input.pointer.pointerInput
  * actually zoomed — that is the moment to persist the new scale, rather than
  * writing every intermediate value of the pinch.
  */
-fun Modifier.pinchTextZoom(
-    onZoom: (factor: Float) -> Unit,
-    onZoomEnd: () -> Unit,
-): Modifier = pointerInput(Unit) {
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false)
-        var zoomed = false
-        do {
-            val event = awaitPointerEvent()
-            if (event.changes.count { it.pressed } >= 2) {
-                val factor = event.calculateZoom()
-                if (factor != 1f) {
-                    onZoom(factor)
-                    zoomed = true
-                    event.changes.forEach { it.consume() }
+fun Modifier.pinchTextZoom(onZoom: (factor: Float) -> Unit, onZoomEnd: () -> Unit): Modifier =
+    pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            var zoomed = false
+            do {
+                val event = awaitPointerEvent()
+                if (event.changes.count { it.pressed } >= 2) {
+                    val factor = event.calculateZoom()
+                    if (factor != 1f) {
+                        onZoom(factor)
+                        zoomed = true
+                        event.changes.forEach { it.consume() }
+                    }
                 }
-            }
-        } while (event.changes.any { it.pressed })
-        if (zoomed) onZoomEnd()
+            } while (event.changes.any { it.pressed })
+            if (zoomed) onZoomEnd()
+        }
     }
-}

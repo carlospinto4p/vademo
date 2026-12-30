@@ -10,13 +10,13 @@ import com.cpinto.vademo.kb.Layout
 import com.cpinto.vademo.kb.MapBox
 import com.cpinto.vademo.kb.NoteGraph
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class GraphState(
     val graph: NoteGraph? = null,
@@ -37,14 +37,18 @@ data class GraphState(
      */
     val selected: String? = null,
     /** How many notes besides its hub each open folder draws, where more than [FoldedMap.LIMIT]. */
-    val limits: Map<String, Int> = emptyMap(),
+    val limits: Map<String, Int> = emptyMap()
 ) {
     /** The focused note's title, once read. */
-    val focusTitle: String? get() = focus?.let { path -> graph?.notes?.firstOrNull { it.path == path }?.title }
+    val focusTitle: String? get() = focus?.let { path ->
+        graph?.notes?.firstOrNull { it.path == path }?.title
+    }
 
     /** Topic folders that can be opened, sources left out while they are hidden. */
     val foldable: Set<String>
-        get() = graph?.notes.orEmpty().filter { sources || !it.isSource }.map { it.folder }.filter { it.isNotEmpty() }.toSet()
+        get() = graph?.notes.orEmpty().filter {
+            sources || !it.isSource
+        }.map { it.folder }.filter { it.isNotEmpty() }.toSet()
 
     val allOpen: Boolean get() = foldable.isNotEmpty() && open.containsAll(foldable)
 }
@@ -60,7 +64,7 @@ data class GraphState(
 @HiltViewModel
 class GraphViewModel @Inject constructor(
     savedState: SavedStateHandle,
-    private val repository: KbRepository,
+    private val repository: KbRepository
 ) : ViewModel() {
 
     val kbName: String = checkNotNull(savedState["kb"])
@@ -82,9 +86,17 @@ class GraphViewModel @Inject constructor(
             // Colours follow the whole knowledge base's folders, so a folder looks the same on both maps.
             val folders = whole.notes.map { n -> n.folder }.distinct().sorted()
             _state.update {
-                if (focus == null) it.copy(graph = graph, folders = folders)
-                // Round one note nothing is folded or hidden: it is the neighbourhood as it is.
-                else it.copy(graph = graph, folders = folders, open = folders.toSet(), sources = true)
+                if (focus == null) {
+                    it.copy(graph = graph, folders = folders)
+                } // Round one note nothing is folded or hidden: it is the neighbourhood as it is.
+                else {
+                    it.copy(
+                        graph = graph,
+                        folders = folders,
+                        open = folders.toSet(),
+                        sources = true
+                    )
+                }
             }
             place()
         }
@@ -98,8 +110,15 @@ class GraphViewModel @Inject constructor(
         val state = _state.value
         when {
             box.folded -> show(state.open + box.folder, state.sources, state.limits)
-            box.rest -> show(state.open, state.sources, state.limits + (box.folder to limitOf(box.folder) + FoldedMap.LIMIT))
+
+            box.rest -> show(
+                state.open,
+                state.sources,
+                state.limits + (box.folder to limitOf(box.folder) + FoldedMap.LIMIT)
+            )
+
             box.path == state.selected -> return box.path
+
             else -> _state.update { it.copy(selected = box.path) }
         }
         return null
@@ -113,13 +132,27 @@ class GraphViewModel @Inject constructor(
     /** Folds the topic [box] is in back into one box. */
     fun fold(box: MapBox) {
         val state = _state.value
-        if (box.folder.isNotEmpty()) show(state.open - box.folder, state.sources, state.limits - box.folder)
+        if (box.folder.isNotEmpty()) {
+            show(
+                state.open - box.folder,
+                state.sources,
+                state.limits - box.folder
+            )
+        }
     }
 
     /** Opens every topic, or folds them all when they are all open. */
     fun toggleAll() {
         val state = _state.value
-        if (state.allOpen) show(emptySet(), state.sources, emptyMap()) else show(state.foldable, state.sources, state.limits)
+        if (state.allOpen) {
+            show(emptySet(), state.sources, emptyMap())
+        } else {
+            show(
+                state.foldable,
+                state.sources,
+                state.limits
+            )
+        }
     }
 
     fun toggleSources() {
@@ -146,10 +179,16 @@ class GraphViewModel @Inject constructor(
             groups = map.boxes.map { it.folder },
             boxWidth = ((LARGE_WIDTH + BOX_MARGIN) / UNIT).toDouble(),
             boxHeight = ((LARGE_HEIGHT + BOX_MARGIN) / UNIT).toDouble(),
-            aspect = aspect,
+            aspect = aspect
         )
         _state.update {
-            if (it.open == state.open && it.sources == state.sources && it.limits == state.limits) it.copy(map = map, layout = layout) else it
+            if (it.open == state.open && it.sources == state.sources &&
+                it.limits == state.limits
+            ) {
+                it.copy(map = map, layout = layout)
+            } else {
+                it
+            }
         }
     }
 }

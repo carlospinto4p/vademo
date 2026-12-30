@@ -7,10 +7,10 @@ import com.cpinto.vademo.data.KbRepository
 import com.cpinto.vademo.data.SettingsRepository
 import com.cpinto.vademo.kb.IndexedNote
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * A knowledge base's first screen: which of its tabs shows. The tab is kept
@@ -21,7 +21,7 @@ import javax.inject.Inject
 class KbViewModel @Inject constructor(
     private val savedState: SavedStateHandle,
     private val settings: SettingsRepository,
-    private val repository: KbRepository,
+    private val repository: KbRepository
 ) : ViewModel() {
 
     val kbName: String = checkNotNull(savedState["kb"])

@@ -15,33 +15,69 @@ class NoteSearchTest {
         headings: List<String> = emptyList(),
         links: List<String> = emptyList(),
         unverified: Int = 0,
-        body: String = "",
+        body: String = ""
     ) = IndexedNote(
-        path = "topic/$name.md", name = name, title = title, type = type, status = status, tags = tags,
-        created = null, updated = updated, headings = headings, links = links, unverified = unverified, body = body,
+        path = "topic/$name.md",
+        name = name,
+        title = title,
+        type = type,
+        status = status,
+        tags = tags,
+        created = null,
+        updated = updated,
+        headings = headings,
+        links = links,
+        unverified = unverified,
+        body = body
     )
 
     private val consensus = NoteIndex(
         "kb-distributed-systems",
         listOf(
-            note("index", title = "Distributed systems", type = "hub", links = listOf("raft", "quorum")),
             note(
-                "raft", title = "Raft", type = "algorithm", status = "draft", tags = listOf("consensus"),
-                updated = "2026-11-08", headings = listOf("Leader election"), links = listOf("quorum"),
-                body = "Raft elects a leader by majority vote.",
+                "index",
+                title = "Distributed systems",
+                type = "hub",
+                links = listOf("raft", "quorum")
             ),
             note(
-                "quorum", title = "Quorum", type = "concept", status = "reviewed", tags = listOf("Consensus"),
+                "raft", title = "Raft", type = "algorithm", status = "draft",
+                tags = listOf(
+                    "consensus"
+                ),
+                updated = "2026-11-08", headings = listOf("Leader election"),
+                links = listOf(
+                    "quorum"
+                ),
+                body = "Raft elects a leader by majority vote."
+            ),
+            note(
+                "quorum", title = "Quorum", type = "concept", status = "reviewed",
+                tags = listOf(
+                    "Consensus"
+                ),
                 updated = "2026-09-02", links = listOf("raft"), unverified = 1,
-                body = "A majority of the nodes. Used by leader election in raft.",
+                body = "A majority of the nodes. Used by leader election in raft."
             ),
-            note("leader", title = "Leaders and followers", type = "question", updated = "2026-08-30"),
-        ),
+            note(
+                "leader",
+                title = "Leaders and followers",
+                type = "question",
+                updated = "2026-08-30"
+            )
+        )
     )
 
     private val business = NoteIndex(
         "kb-business",
-        listOf(note("pricing", title = "Pricing a raft of plans", type = "idea", updated = "2026-10-01")),
+        listOf(
+            note(
+                "pricing",
+                title = "Pricing a raft of plans",
+                type = "idea",
+                updated = "2026-10-01"
+            )
+        )
     )
 
     private fun names(query: String, indexes: List<NoteIndex> = listOf(consensus)) =
@@ -77,7 +113,10 @@ class NoteSearchTest {
     @Test
     fun `ties go to the most recently updated note, then a note with no date`() {
         assertEquals(listOf("raft", "quorum"), names("majority"))
-        assertEquals(listOf("raft", "quorum", "leader", "index"), names("updated:>2000") + names("type:hub"))
+        assertEquals(
+            listOf("raft", "quorum", "leader", "index"),
+            names("updated:>2000") + names("type:hub")
+        )
         assertEquals(listOf("raft", "index"), names("links:quorum"))
     }
 
@@ -106,7 +145,10 @@ class NoteSearchTest {
         assertEquals(listOf("raft", "pricing", "quorum"), names("raft", both))
         assertEquals(listOf("raft", "quorum"), names("raft kb:distributed-systems", both))
         assertEquals(listOf("pricing"), names("raft kb:kb-business", both))
-        assertEquals(listOf("kb-business"), NoteSearch.search(both, "kb:business pricing").map { it.kb })
+        assertEquals(
+            listOf("kb-business"),
+            NoteSearch.search(both, "kb:business pricing").map { it.kb }
+        )
     }
 
     @Test
@@ -129,8 +171,8 @@ class NoteSearchTest {
             note("quorum", links = listOf("raft")),
             note("capture", links = listOf("raft")).copy(path = "inbox/capture.md"),
             note("deeper", links = listOf("raft")).copy(path = "Inbox/2026/deeper.md"),
-            note("elsewhere", links = listOf("raft")).copy(path = "inboxes/elsewhere.md"),
-        ),
+            note("elsewhere", links = listOf("raft")).copy(path = "inboxes/elsewhere.md")
+        )
     )
 
     @Test
@@ -139,7 +181,10 @@ class NoteSearchTest {
         assertEquals(listOf("raft"), hits.map { it.note.name })
         assertEquals(listOf("paxos", "gone"), hits.single().missing)
         // Every hit carries its missing links, whatever the query.
-        assertEquals(emptyList<String>(), NoteSearch.search(listOf(messy), "folder:inbox").flatMap { it.missing })
+        assertEquals(
+            emptyList<String>(),
+            NoteSearch.search(listOf(messy), "folder:inbox").flatMap { it.missing }
+        )
     }
 
     @Test

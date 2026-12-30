@@ -1,11 +1,11 @@
 package com.cpinto.vademo.kb
 
+import java.io.File
+import java.io.IOException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import java.io.File
-import java.io.IOException
 
 /**
  * A diagram in the graph format: `.graphs/<name>.json` at the root of a
@@ -24,7 +24,7 @@ data class Diagram(
     val direction: Direction = Direction.LR,
     val legend: List<LegendEntry> = emptyList(),
     val nodes: List<DiagramNode> = emptyList(),
-    val edges: List<DiagramEdge> = emptyList(),
+    val edges: List<DiagramEdge> = emptyList()
 ) {
     @Serializable
     enum class Direction { LR, TB }
@@ -71,20 +71,30 @@ data class DiagramNode(
     val category: String? = null,
     /** Relative to the parent group's top-left corner. */
     val position: Position? = null,
-    val size: Size? = null,
+    val size: Size? = null
 ) {
     @Serializable
     enum class Kind {
-        @SerialName("node") NODE,
-        @SerialName("group") GROUP,
+        @SerialName("node")
+        NODE,
+
+        @SerialName("group")
+        GROUP
     }
 
     @Serializable
     enum class Status {
-        @SerialName("added") ADDED,
-        @SerialName("changed") CHANGED,
-        @SerialName("removed") REMOVED,
-        @SerialName("unreachable") UNREACHABLE,
+        @SerialName("added")
+        ADDED,
+
+        @SerialName("changed")
+        CHANGED,
+
+        @SerialName("removed")
+        REMOVED,
+
+        @SerialName("unreachable")
+        UNREACHABLE
     }
 
     val isGroup: Boolean get() = kind == Kind.GROUP
@@ -108,12 +118,15 @@ data class DiagramEdge(
     val source: String,
     val target: String,
     val label: String? = null,
-    val style: Style = Style.SOLID,
+    val style: Style = Style.SOLID
 ) {
     @Serializable
     enum class Style {
-        @SerialName("solid") SOLID,
-        @SerialName("dashed") DASHED,
+        @SerialName("solid")
+        SOLID,
+
+        @SerialName("dashed")
+        DASHED
     }
 }
 
@@ -127,8 +140,15 @@ data class DiagramFile(val name: String, val diagram: Diagram?, val error: Strin
  * note file names are, then `-2`, `-3`… when [taken] has it already.
  */
 fun diagramFileName(title: String, taken: Set<String>): String {
-    val base = title.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), "-").trim('-').ifEmpty { "diagram" }
-    return if (base !in taken) base else generateSequence(2) { it + 1 }.map { "$base-$it" }.first { it !in taken }
+    val base =
+        title.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), "-").trim('-').ifEmpty { "diagram" }
+    return if (base !in
+        taken
+    ) {
+        base
+    } else {
+        generateSequence(2) { it + 1 }.map { "$base-$it" }.first { it !in taken }
+    }
 }
 
 /** Writes a new, empty diagram into the knowledge base at [root] and returns its name. */
@@ -137,7 +157,10 @@ fun createDiagram(root: File, title: String, direction: Diagram.Direction): Stri
     val folder = kb.diagramFolder.apply { mkdirs() }
     val taken = folder.listFiles().orEmpty().map { it.nameWithoutExtension }.toSet()
     val name = diagramFileName(title, taken)
-    val file = requireNotNull(kb.diagramFile(name)) { "${Diagram.FOLDER} leads outside the knowledge base" }
+    val file =
+        requireNotNull(kb.diagramFile(name)) {
+            "${Diagram.FOLDER} leads outside the knowledge base"
+        }
     kb.write(file, DiagramDocument.new(title.trim(), direction).toText())
     return name
 }

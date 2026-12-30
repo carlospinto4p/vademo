@@ -83,7 +83,7 @@ object FrontmatterParser {
 }
 
 private fun String.unquote(): String =
-    if (length >= 2 && (first() == '"' && last() == '"' || first() == '\'' && last() == '\'')) {
+    if (length >= 2 && ((first() == '"' && last() == '"') || (first() == '\'' && last() == '\''))) {
         substring(1, length - 1)
     } else {
         this

@@ -60,19 +60,32 @@ internal data class CardFit(
     val height: Float,
     val cutLeft: Boolean,
     val cutRight: Boolean,
-    val cutBottom: Boolean,
+    val cutBottom: Boolean
 ) {
     val cut: Boolean get() = cutLeft || cutRight || cutBottom
 
     companion object {
-        fun of(width: Float, height: Float, cardWidth: Float, maxHeight: Float, start: StartAt): CardFit {
-            val opening = Viewport.opening(width, height, cardWidth, maxHeight, CARD_READABLE_SCALE, start)
+        fun of(
+            width: Float,
+            height: Float,
+            cardWidth: Float,
+            maxHeight: Float,
+            start: StartAt
+        ): CardFit {
+            val opening =
+                Viewport.opening(width, height, cardWidth, maxHeight, CARD_READABLE_SCALE, start)
             val drawn = height * opening.scale
             // The card is as tall as the drawing when that fits, so it starts at the top rather than centred.
             val framing = if (drawn <= maxHeight) opening.copy(y = 0f) else opening
             val shown = minOf(drawn, maxHeight)
             val right = framing.x + width * framing.scale
-            return CardFit(framing, shown, framing.x < -0.5f, right > cardWidth + 0.5f, framing.y + drawn > shown + 0.5f)
+            return CardFit(
+                framing,
+                shown,
+                framing.x < -0.5f,
+                right > cardWidth + 0.5f,
+                framing.y + drawn > shown + 0.5f
+            )
         }
     }
 }
@@ -92,10 +105,18 @@ fun DiagramCard(name: String, file: DiagramFile?, onOpen: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .then(if (diagram != null) Modifier.clickable(onClickLabel = "Open diagram", onClick = onOpen) else Modifier)
+            .then(
+                if (diagram !=
+                    null
+                ) {
+                    Modifier.clickable(onClickLabel = "Open diagram", onClick = onOpen)
+                } else {
+                    Modifier
+                }
+            )
             .semantics { contentDescription = "Diagram: ${file?.title ?: name}" },
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest
     ) {
         Column(Modifier.padding(12.dp)) {
             Text(
@@ -106,18 +127,35 @@ fun DiagramCard(name: String, file: DiagramFile?, onOpen: () -> Unit) {
                 },
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
             if (diagram == null || diagram.nodes.isEmpty()) return@Column
             val places = rememberPlaces(diagram)
             val colours = diagramColours()
             val paper = MaterialTheme.colorScheme.surfaceContainerLowest
-            val start = if (diagram.direction == Diagram.Direction.TB) StartAt.Top else StartAt.TopLeft
+            val start = if (diagram.direction ==
+                Diagram.Direction.TB
+            ) {
+                StartAt.Top
+            } else {
+                StartAt.TopLeft
+            }
             BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                val fit = CardFit.of(places.width.toFloat(), places.height.toFloat(), maxWidth.value, MAX_HEIGHT.value, start)
+                val fit =
+                    CardFit.of(
+                        places.width.toFloat(),
+                        places.height.toFloat(),
+                        maxWidth.value,
+                        MAX_HEIGHT.value,
+                        start
+                    )
                 Column {
                     // The shrunk boxes are a picture here; the card's description names the diagram.
-                    Box(Modifier.fillMaxWidth().height(fit.height.dp).clipToBounds().clearAndSetSemantics {}) {
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .height(fit.height.dp).clipToBounds().clearAndSetSemantics {
+                            }
+                    ) {
                         Box(
                             Modifier
                                 .wrapContentSize(Alignment.TopStart, unbounded = true)
@@ -128,21 +166,42 @@ fun DiagramCard(name: String, file: DiagramFile?, onOpen: () -> Unit) {
                                     translationY = fit.framing.y.dp.toPx()
                                     scaleX = fit.framing.scale
                                     scaleY = fit.framing.scale
-                                },
+                                }
                         ) {
                             // No note links here: the whole card is one tap target.
-                            DiagramContent(diagram, places, colours, notes = emptyMap(), actions = null)
+                            DiagramContent(
+                                diagram,
+                                places,
+                                colours,
+                                notes = emptyMap(),
+                                actions = null
+                            )
                         }
-                        if (fit.cutLeft) Fade(Alignment.CenterStart, Brush.horizontalGradient(listOf(paper, Color.Transparent)))
-                        if (fit.cutRight) Fade(Alignment.CenterEnd, Brush.horizontalGradient(listOf(Color.Transparent, paper)))
-                        if (fit.cutBottom) Fade(Alignment.BottomCenter, Brush.verticalGradient(listOf(Color.Transparent, paper)))
+                        if (fit.cutLeft) {
+                            Fade(
+                                Alignment.CenterStart,
+                                Brush.horizontalGradient(listOf(paper, Color.Transparent))
+                            )
+                        }
+                        if (fit.cutRight) {
+                            Fade(
+                                Alignment.CenterEnd,
+                                Brush.horizontalGradient(listOf(Color.Transparent, paper))
+                            )
+                        }
+                        if (fit.cutBottom) {
+                            Fade(
+                                Alignment.BottomCenter,
+                                Brush.verticalGradient(listOf(Color.Transparent, paper))
+                            )
+                        }
                     }
                     if (fit.cut) {
                         Text(
                             "Part of the diagram. Tap to open all of it.",
                             modifier = Modifier.padding(top = 6.dp),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -154,6 +213,12 @@ fun DiagramCard(name: String, file: DiagramFile?, onOpen: () -> Unit) {
 /** A band at the [edge] where the drawing is cut, fading it into the card. */
 @Composable
 private fun BoxScope.Fade(edge: Alignment, brush: Brush) {
-    val band = if (edge == Alignment.BottomCenter) Modifier.fillMaxWidth().height(FADE) else Modifier.fillMaxHeight().width(FADE)
+    val band = if (edge ==
+        Alignment.BottomCenter
+    ) {
+        Modifier.fillMaxWidth().height(FADE)
+    } else {
+        Modifier.fillMaxHeight().width(FADE)
+    }
     Box(Modifier.align(edge).then(band).background(brush))
 }

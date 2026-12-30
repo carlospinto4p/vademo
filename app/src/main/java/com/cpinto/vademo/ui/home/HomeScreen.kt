@@ -54,7 +54,7 @@ fun HomeScreen(
     onResolve: (String) -> Unit,
     onSettings: () -> Unit,
     onSearch: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel(),
+    viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.start(onOpenKb) }
@@ -80,7 +80,7 @@ fun HomeScreen(
                         if (state.syncing) {
                             CircularProgressIndicator(
                                 Modifier.size(24.dp).semantics { contentDescription = "Syncing" },
-                                strokeWidth = 2.dp,
+                                strokeWidth = 2.dp
                             )
                         } else {
                             Icon(Icons.Filled.Sync, contentDescription = "Sync")
@@ -89,24 +89,28 @@ fun HomeScreen(
                     IconButton(onClick = onSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = "Settings")
                     }
-                },
+                }
             )
-        },
+        }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             if (!state.canWrite) {
                 // Keyed and animated like the rows, so it fades in and out and the list slides instead of jumping.
                 item(key = SETUP_CARD) {
                     Card(Modifier.animateItem().fillMaxWidth().padding(16.dp)) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(
+                            Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Text(
                                 if (state.tokenUnreadable) {
                                     "The saved GitHub token can no longer be read on this phone. " +
                                         "Enter it again in Settings to sync private knowledge bases and send edits."
                                 } else {
-                                    "Public knowledge bases sync without setup. To sync a private one, " +
+                                    "Public knowledge bases sync without setup. To sync a " +
+                                        "private one, " +
                                         "or to send your edits to GitHub, add a GitHub token, name and email."
-                                },
+                                }
                             )
                             Button(onClick = onSettings) { Text("Open settings") }
                         }
@@ -123,7 +127,7 @@ fun HomeScreen(
                                 kb.needsChoice -> onResolve(kb.name)
                                 kb.cloned -> viewModel.open(kb.name, onOpenKb)
                             }
-                        },
+                        }
                     )
                     HorizontalDivider()
                 }
@@ -147,12 +151,16 @@ private fun KbRow(kb: KbInfo, sync: SyncState, onClick: () -> Unit) {
                 syncLine(sync)?.let { (text, isProblem) ->
                     Text(
                         text,
-                        color = if (isProblem) MaterialTheme.colorScheme.error else Color.Unspecified,
-                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isProblem) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            Color.Unspecified
+                        },
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
-        },
+        }
     )
 }
 
@@ -168,10 +176,16 @@ private fun statusLine(kb: KbInfo): String = when {
 /** The result of the last sync, and whether it needs attention. */
 private fun syncLine(state: SyncState): Pair<String, Boolean>? = when (state) {
     SyncState.Idle -> null
+
     SyncState.Running -> "Syncing…" to false
+
     is SyncState.Done -> when (val outcome = state.outcome) {
         is SyncOutcome.Synced -> describe(outcome) to false
-        is SyncOutcome.Conflict -> "Stopped: ${outcome.paths.size} file(s) changed on both sides" to true
+
+        is SyncOutcome.Conflict ->
+            "Stopped: ${outcome.paths.size} file(s) changed on both sides" to
+                true
+
         is SyncOutcome.Failed -> outcome.message to true
     }
 }
@@ -182,5 +196,11 @@ private fun describe(outcome: SyncOutcome.Synced): String {
         if (outcome.committed.isNotEmpty()) add("sent ${outcome.committed.size} edited file(s)")
         if (outcome.pulled > 0) add("got ${outcome.pulled} change(s)")
     }
-    return if (parts.isEmpty()) "Up to date" else parts.joinToString(", ").replaceFirstChar { it.uppercase() }
+    return if (parts.isEmpty()) {
+        "Up to date"
+    } else {
+        parts.joinToString(", ").replaceFirstChar {
+            it.uppercase()
+        }
+    }
 }

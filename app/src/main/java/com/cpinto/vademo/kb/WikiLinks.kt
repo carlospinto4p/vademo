@@ -27,13 +27,16 @@ object WikiLinks {
     /** A note's body cut at the lines that only embed a diagram, and at its formula blocks. */
     sealed interface NotePart {
         data class Markdown(val text: String) : NotePart
+
         data class Embed(val name: String) : NotePart
+
         data class Formula(val tex: String) : NotePart
     }
 
     fun parts(text: String): List<NotePart> {
         val out = mutableListOf<NotePart>()
         val run = mutableListOf<String>()
+
         fun flush() {
             if (run.joinToString("").isNotBlank()) out += NotePart.Markdown(run.joinToString("\n"))
             run.clear()

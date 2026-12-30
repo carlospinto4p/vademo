@@ -1,9 +1,9 @@
 package com.cpinto.vademo.kb
 
+import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
 
 class NoteIndexTest {
 
@@ -39,7 +39,7 @@ class NoteIndexTest {
             ```
             # not a heading [[nope]] (unverified)
             ```
-            """.trimIndent(),
+            """.trimIndent()
         )
         val note = index().notes.single()
         assertEquals("consensus/raft.md", note.path)
@@ -126,7 +126,7 @@ class NoteIndexTest {
         write("ideas/b.md", "[[also-gone]]")
         assertEquals(
             listOf(UnresolvedLink("a", "gone"), UnresolvedLink("b", "also-gone")),
-            index().unresolved,
+            index().unresolved
         )
     }
 
@@ -141,9 +141,13 @@ class NoteIndexTest {
         assertEquals(listOf("alone", "self"), index().orphans.map { it.name })
     }
 
-    private fun front(title: String, type: String? = null, updated: String? = null, tags: String = "[]") =
-        "---\ntitle: $title\n" + (type?.let { "type: $it\n" } ?: "") +
-            (updated?.let { "updated: $it\n" } ?: "") + "tags: $tags\n---\n"
+    private fun front(
+        title: String,
+        type: String? = null,
+        updated: String? = null,
+        tags: String = "[]"
+    ) = "---\ntitle: $title\n" + (type?.let { "type: $it\n" } ?: "") +
+        (updated?.let { "updated: $it\n" } ?: "") + "tags: $tags\n---\n"
 
     @Test
     fun `recent puts the newest updated first and undated notes last`() {
@@ -166,9 +170,9 @@ class NoteIndexTest {
                 "source" to listOf("Source one", "Source two"),
                 "concept" to listOf("Quorum"),
                 "question" to listOf("Why"),
-                null to listOf("loose"),
+                null to listOf("loose")
             ),
-            index().byType().map { (type, notes) -> type to notes.map { it.title } },
+            index().byType().map { (type, notes) -> type to notes.map { it.title } }
         )
     }
 
@@ -179,7 +183,7 @@ class NoteIndexTest {
         write("ideas/c.md", front("C", tags = "[paxos]"))
         assertEquals(
             listOf("consensus" to 2, "paxos" to 1, "raft" to 1),
-            index().tagCounts(),
+            index().tagCounts()
         )
     }
 

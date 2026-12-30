@@ -1,13 +1,13 @@
 package com.cpinto.vademo.kb
 
+import java.io.File
+import java.nio.file.Files
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
-import java.nio.file.Files
 
 class KnowledgeBaseTest {
 
@@ -17,7 +17,15 @@ class KnowledgeBaseTest {
     private fun note(path: String, title: String? = null) {
         val file = File(root, path)
         file.parentFile!!.mkdirs()
-        file.writeText(if (title == null) "# no frontmatter" else "---\ntitle: $title\ntype: question\nstatus: draft\n---\nbody")
+        file.writeText(
+            if (title ==
+                null
+            ) {
+                "# no frontmatter"
+            } else {
+                "---\ntitle: $title\ntype: question\nstatus: draft\n---\nbody"
+            }
+        )
     }
 
     @Test
@@ -42,7 +50,10 @@ class KnowledgeBaseTest {
     @Test
     fun `a note without a title falls back to its file name`() {
         note("ideas/untitled-thing.md")
-        assertEquals("untitled-thing", KnowledgeBase(root).notesIn(File(root, "ideas")).single().title)
+        assertEquals(
+            "untitled-thing",
+            KnowledgeBase(root).notesIn(File(root, "ideas")).single().title
+        )
     }
 
     @Test
@@ -74,7 +85,10 @@ class KnowledgeBaseTest {
         val kb = KnowledgeBase(root)
         val raft = File(root, "consensus/raft.md")
         var walks = 0
-        val notes = { walks++; mapOf("paxos" to raft) }
+        val notes = {
+            walks++
+            mapOf("paxos" to raft)
+        }
         assertEquals(raft, kb.noteAt("paxos", notes))
         assertEquals(raft, kb.noteAt("paxos.md", notes))
         assertEquals(raft, kb.noteAt("consensus/raft.md", notes))
@@ -101,7 +115,10 @@ class KnowledgeBaseTest {
 
     @Test
     fun `diagramFile is a json file in the diagrams folder`() {
-        assertEquals(File(root, ".graphs/price-to-model.json"), KnowledgeBase(root).diagramFile("price-to-model"))
+        assertEquals(
+            File(root, ".graphs/price-to-model.json"),
+            KnowledgeBase(root).diagramFile("price-to-model")
+        )
     }
 
     @Test
@@ -169,7 +186,10 @@ class KnowledgeBaseTest {
     fun `a link that stays inside the knowledge base still works`() {
         note("ideas/ideas.md", "Ideas")
         link("ideas/alias.md", File(root, "ideas/ideas.md"))
-        assertEquals(listOf("ideas", "alias"), KnowledgeBase(root).notesIn(File(root, "ideas")).map { it.name })
+        assertEquals(
+            listOf("ideas", "alias"),
+            KnowledgeBase(root).notesIn(File(root, "ideas")).map { it.name }
+        )
     }
 
     @Test
@@ -178,7 +198,10 @@ class KnowledgeBaseTest {
         val kb = KnowledgeBase(root)
         assertEquals(File(root, "ideas/orchard.md"), kb.fileAt("ideas/orchard.md"))
         // A ../ that comes back inside is still inside.
-        assertEquals(File(root, "ideas/../ideas/orchard.md"), kb.fileAt("ideas/../ideas/orchard.md"))
+        assertEquals(
+            File(root, "ideas/../ideas/orchard.md"),
+            kb.fileAt("ideas/../ideas/orchard.md")
+        )
     }
 
     @Test
@@ -189,7 +212,10 @@ class KnowledgeBaseTest {
         note("ideas/archive/old.md", "Old")
         note("ideas/.hidden/x.md", "Hidden")
         val folders = KnowledgeBase(root).foldersIn(File(root, "ideas"))
-        assertEquals(listOf("archive" to 1, "markets" to 2), folders.map { it.name to it.noteCount })
+        assertEquals(
+            listOf("archive" to 1, "markets" to 2),
+            folders.map { it.name to it.noteCount }
+        )
     }
 
     @Test

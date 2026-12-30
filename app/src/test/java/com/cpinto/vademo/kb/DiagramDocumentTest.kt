@@ -80,14 +80,24 @@ class DiagramDocumentTest {
     @Test
     fun `a file of the wrong shape fails when parsed, not when first drawn`() {
         // Valid JSON, but not a diagram: the screen must get an error, not crash later.
-        for (text in listOf("""{ "nodes": 5 }""", """{ "edges": [{ "source": 1 }] }""", "[]", "{ not json")) {
-            assertThrows(IllegalArgumentException::class.java, { DiagramDocument.parse(text) }, text)
+        for (text in listOf(
+            """{ "nodes": 5 }""",
+            """{ "edges": [{ "source": 1 }] }""",
+            "[]",
+            "{ not json"
+        )) {
+            assertThrows(
+                IllegalArgumentException::class.java,
+                { DiagramDocument.parse(text) },
+                text
+            )
         }
     }
 
     @Test
     fun `keys this version does not know survive an edit`() {
-        val text = """{ "title": "T", "theme": "dark", "nodes": [{ "id": "a", "glow": true }], "edges": [] }"""
+        val text = """{ "title": "T", "theme": "dark", """ +
+""""nodes": [{ "id": "a", "glow": true }], "edges": [] }"""
         val edited = DiagramDocument.parse(text).editNode("a", NodeFields(label = "A")).toText()
         assertTrue("\"glow\": true" in edited, edited)
         assertTrue("\"theme\": \"dark\"" in edited, edited)
@@ -97,7 +107,10 @@ class DiagramDocumentTest {
     fun `an edit changes only the lines it is about`() {
         val edited = doc.editNode("ledger", NodeFields(label = "Ledger DB")).toText()
         val changed = formatText.lines().zip(edited.lines()).filter { (a, b) -> a != b }
-        assertEquals(listOf("      \"label\": \"Ledger\"" to "      \"label\": \"Ledger DB\""), changed)
+        assertEquals(
+            listOf("      \"label\": \"Ledger\"" to "      \"label\": \"Ledger DB\""),
+            changed
+        )
     }
 
     @Test
@@ -121,7 +134,7 @@ class DiagramDocumentTest {
             ref = Ref("", null),
             folder = null,
             status = DiagramNode.Status.CHANGED,
-            category = "no-such-entry",
+            category = "no-such-entry"
         )
         val api = doc.editNode("api", fields).node("api")
         assertEquals("API v2", api.label)
@@ -174,7 +187,7 @@ class DiagramDocumentTest {
     }
 
     @Test
-    fun `legend entries get ids from their words, stop at eight, and take their colour with them`() {
+    fun `legend entries get ids from their words, stop at eight, and take their colour along`() {
         val (two, id) = doc.addLegendEntry("Team A!")!!
         assertEquals("team-a-2", id)
         var full = two
@@ -184,12 +197,19 @@ class DiagramDocumentTest {
         val removed = doc.removeLegendEntry("team-a")
         assertTrue(removed.diagram.legend.isEmpty())
         assertNull(removed.node("api").category)
-        assertEquals("Team Alpha", doc.renameLegendEntry("team-a", " Team Alpha ").diagram.legend.single().label)
+        assertEquals(
+            "Team Alpha",
+            doc.renameLegendEntry("team-a", " Team Alpha ").diagram.legend.single().label
+        )
     }
 
     @Test
     fun `status and category can be set on several boxes at once`() {
-        val marked = doc.setStatus(setOf("api", "ledger"), DiagramNode.Status.ADDED).setCategory(setOf("ledger"), "team-a")
+        val marked =
+            doc.setStatus(setOf("api", "ledger"), DiagramNode.Status.ADDED).setCategory(
+                setOf("ledger"),
+                "team-a"
+            )
         assertEquals(DiagramNode.Status.ADDED, marked.node("ledger").status)
         assertEquals(DiagramNode.Status.ADDED, marked.node("api").status)
         assertEquals("team-a", marked.node("ledger").category)
@@ -214,7 +234,10 @@ class DiagramDocumentTest {
     fun `a cut and a paste move a box, arrows included, into another diagram`() {
         val (left, clip) = doc.cut(setOf("api", "ledger"))!!
         assertEquals(listOf("backend"), left.diagram.nodes.map { it.id })
-        val (other, _) = DiagramDocument.parse(formatText).removeNodes(setOf("api", "ledger")).paste(clip)
+        val (other, _) = DiagramDocument.parse(formatText)
+            .removeNodes(setOf("api", "ledger")).paste(
+                clip
+            )
         assertEquals(setOf("backend", "api", "ledger"), other.diagram.nodes.map { it.id }.toSet())
         assertEquals("e1", other.diagram.edges.single().id)
         assertEquals("backend", other.node("api").parent) // its group is there, so it goes back in
@@ -235,7 +258,9 @@ class DiagramDocumentTest {
 
     @Test
     fun `an arrow without an id gets e and a free number when written`() {
-        val text = """{ "nodes": [{ "id": "a" }, { "id": "b" }], "edges": [{ "id": "e1", "source": "a", "target": "b" }, { "source": "b", "target": "a" }] }"""
+        val text = """{ "nodes": [{ "id": "a" }, { "id": "b" }], "edges": [""" +
+"""{ "id": "e1", "source": "a", "target": "b" }, """ +
+"""{ "source": "b", "target": "a" }] }"""
         assertTrue("\"id\": \"e2\"" in DiagramDocument.parse(text).toText())
     }
 
@@ -250,7 +275,7 @@ class DiagramDocumentTest {
                    { "id": "g", "kind": "group", "parent": "h" }, { "id": "h", "kind": "group", "parent": "g" },
                    { "id": "b", "parent": "a" }
                  ],
-                 "edges": [{ "id": "e", "source": "a", "target": "z" }] }""",
+                 "edges": [{ "id": "e", "source": "a", "target": "z" }] }"""
         )
         val problems = broken.problems()
         listOf(
@@ -261,7 +286,7 @@ class DiagramDocumentTest {
             "node \"a\" has category \"y\", which is not in the legend",
             "node \"b\" names parent \"a\", which is not a group (give it \"kind\": \"group\")",
             "group \"g\" sits inside itself, through its parents",
-            "edge a → z names \"z\", which is not a node",
+            "edge a → z names \"z\", which is not a node"
         ).forEach { assertTrue(it in problems, "missing: $it in $problems") }
         assertEquals(emptyList<String>(), doc.problems())
     }
@@ -276,7 +301,7 @@ class DiagramDocumentTest {
                    { "id": "a", "ref": { "path": "src/a.kt", "line": 0 }, "folder": " " },
                    { "id": "b", "parent": "gone" }
                  ],
-                 "edges": [{ "id": "e", "source": "a", "target": "b" }, { "id": "e", "source": "b", "target": "a" }] }""",
+                 "edges": [{ "id": "e", "source": "a", "target": "b" }, { "id": "e", "source": "b", "target": "a" }] }"""
         )
         val problems = broken.problems()
         listOf(
@@ -287,7 +312,7 @@ class DiagramDocumentTest {
             "a legend entry has an empty id",
             "legend id \"c1\" is used twice",
             "node \"b\" names parent \"gone\", which is not a node",
-            "edge id \"e\" is used twice",
+            "edge id \"e\" is used twice"
         ).forEach { assertTrue(it in problems, "missing: $it in $problems") }
     }
 

@@ -12,9 +12,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -61,19 +61,26 @@ object Routes {
     fun searchIn(kb: String, filters: String = "") = search("kb:${kb.removePrefix("kb-")} $filters")
 
     /** The knowledge base [kb]'s first screen, on [tab], with [diagram] as its main diagram. */
-    fun kb(kb: String, tab: String, diagram: String?) = "kb/${enc(kb)}?tab=${enc(tab)}&name=${enc(diagram.orEmpty())}"
+    fun kb(kb: String, tab: String, diagram: String?) =
+        "kb/${enc(kb)}?tab=${enc(tab)}&name=${enc(diagram.orEmpty())}"
 
     fun browse(kb: String, path: String = "") = "browse/${enc(kb)}?path=${enc(path)}"
+
     /** The map round the note at [path]: it and the notes up to two links away. */
     fun mapAround(kb: String, path: String) = "map/${enc(kb)}?focus=${enc(path)}"
+
     fun diagrams(kb: String) = "diagrams/${enc(kb)}"
+
     fun diagram(kb: String, name: String) = "diagram/${enc(kb)}?name=${enc(name)}"
+
     fun note(kb: String, path: String) = "note/${enc(kb)}?path=${enc(path)}"
+
     fun edit(kb: String, path: String) = "edit/${enc(kb)}?path=${enc(path)}"
 
     /** A new note at [path], started from the template at [template] with [title] filled in. */
     fun newNote(kb: String, path: String, template: String, title: String) =
         "edit/${enc(kb)}?path=${enc(path)}&template=${enc(template)}&title=${enc(title)}"
+
     fun conflict(kb: String) = "conflict/${enc(kb)}"
 
     private fun enc(value: String) = Uri.encode(value)
@@ -81,14 +88,26 @@ object Routes {
 
 private val kbArgs = listOf(
     navArgument("kb") { type = NavType.StringType },
-    navArgument("path") { type = NavType.StringType; defaultValue = "" },
+    navArgument("path") {
+        type = NavType.StringType
+        defaultValue = ""
+    }
 )
 
 /** The key, in the saved state of the screen below, of a word that a save just happened: the editor's to the note, Settings' to Home. */
 private const val SAVED = "saved"
 
 /** Screens Forward may reopen. The editor, settings and conflicts are steps, not places. */
-private val PLACES = setOf(Routes.KB, Routes.BROWSE, Routes.NOTE, Routes.MAP_AROUND, Routes.DIAGRAMS, Routes.DIAGRAM, Routes.SEARCH)
+private val PLACES =
+    setOf(
+        Routes.KB,
+        Routes.BROWSE,
+        Routes.NOTE,
+        Routes.MAP_AROUND,
+        Routes.DIAGRAMS,
+        Routes.DIAGRAM,
+        Routes.SEARCH
+    )
 
 /** The route that opens [entry] again, its pattern with each `{argument}` filled in. */
 private fun routeOf(entry: NavBackStackEntry): String =
@@ -107,7 +126,10 @@ fun VademoNavHost() {
         }
     }
     val openings = remember { NoteOpenings() }
-    CompositionLocalProvider(LocalNavHistory provides history, LocalNoteOpenings provides openings) {
+    CompositionLocalProvider(
+        LocalNavHistory provides history,
+        LocalNoteOpenings provides openings
+    ) {
         AppNavHost(nav, openings)
     }
 }
@@ -125,11 +147,15 @@ private const val FADE_OUT = 90
 private fun slide(fullWidth: Int) = fullWidth / 10
 
 private fun enter(forward: Boolean): EnterTransition =
-    slideInHorizontally(tween(MOTION, easing = FastOutSlowInEasing)) { if (forward) slide(it) else -slide(it) } +
+    slideInHorizontally(tween(MOTION, easing = FastOutSlowInEasing)) {
+        if (forward) slide(it) else -slide(it)
+    } +
         fadeIn(tween(MOTION - FADE_OUT, delayMillis = FADE_OUT, easing = LinearOutSlowInEasing))
 
 private fun exit(forward: Boolean): ExitTransition =
-    slideOutHorizontally(tween(MOTION, easing = FastOutSlowInEasing)) { if (forward) -slide(it) else slide(it) } +
+    slideOutHorizontally(tween(MOTION, easing = FastOutSlowInEasing)) {
+        if (forward) -slide(it) else slide(it)
+    } +
         fadeOut(tween(FADE_OUT, easing = FastOutSlowInEasing))
 
 /**
@@ -143,6 +169,7 @@ private fun AppNavHost(nav: NavHostController, openings: NoteOpenings) {
     // A note opened from a box on the map or a diagram grows out of that box and, on Back, shrinks into it.
     fun AnimatedContentTransitionScope<NavBackStackEntry>.grows() =
         openings.bind(targetState.id, targetState.destination.route == Routes.NOTE) != null
+
     fun AnimatedContentTransitionScope<NavBackStackEntry>.shrinks() =
         (openings.of(initialState.id) != null).also { if (it) openings.back(initialState.id) }
     NavHost(
@@ -159,7 +186,7 @@ private fun AppNavHost(nav: NavHostController, openings: NoteOpenings) {
             openings.returnTo(targetState.id)
             if (shrinks()) EnterTransition.None else enter(forward = false)
         },
-        popExitTransition = { if (shrinks()) HOLD else exit(forward = false) },
+        popExitTransition = { if (shrinks()) HOLD else exit(forward = false) }
     ) {
         composable(Routes.HOME) { entry ->
             // Set by Settings on its way back after a save, so Home can say it was saved.
@@ -170,16 +197,21 @@ private fun AppNavHost(nav: NavHostController, openings: NoteOpenings) {
                 onOpenKb = { nav.navigate(Routes.kb(it.kb, it.tab.name, it.diagram)) },
                 onResolve = { nav.navigate(Routes.conflict(it)) },
                 onSettings = { nav.navigate(Routes.SETTINGS) },
-                onSearch = { nav.navigate(Routes.search()) },
+                onSearch = { nav.navigate(Routes.search()) }
             )
         }
         composable(
             Routes.SEARCH,
-            arguments = listOf(navArgument("q") { type = NavType.StringType; defaultValue = "" }),
+            arguments = listOf(
+                navArgument("q") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
+            )
         ) {
             SearchScreen(
                 onBack = { nav.popBackStack() },
-                onOpenNote = { kb, path -> nav.navigate(Routes.note(kb, path)) },
+                onOpenNote = { kb, path -> nav.navigate(Routes.note(kb, path)) }
             )
         }
         composable(Routes.SETTINGS) {
@@ -188,16 +220,22 @@ private fun AppNavHost(nav: NavHostController, openings: NoteOpenings) {
                 onSaved = {
                     nav.previousBackStackEntry?.savedStateHandle?.set(SAVED, true)
                     nav.popBackStack()
-                },
+                }
             )
         }
         composable(
             Routes.KB,
             arguments = listOf(
                 navArgument("kb") { type = NavType.StringType },
-                navArgument("tab") { type = NavType.StringType; defaultValue = "" },
-                navArgument("name") { type = NavType.StringType; defaultValue = "" },
-            ),
+                navArgument("tab") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+                navArgument("name") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
+            )
         ) {
             KbScreen(
                 onBack = { nav.popBackStack() },
@@ -206,7 +244,9 @@ private fun AppNavHost(nav: NavHostController, openings: NoteOpenings) {
                 onOpenDiagram = { kb, name -> nav.navigate(Routes.diagram(kb, name)) },
                 onAllDiagrams = { nav.navigate(Routes.diagrams(it)) },
                 onSearch = { kb, filters -> nav.navigate(Routes.searchIn(kb, filters)) },
-                onNewNote = { kb, path, template, title -> nav.navigate(Routes.newNote(kb, path, template, title)) },
+                onNewNote = { kb, path, template, title ->
+                    nav.navigate(Routes.newNote(kb, path, template, title))
+                }
             )
         }
         composable(Routes.BROWSE, arguments = kbArgs) {
@@ -215,37 +255,45 @@ private fun AppNavHost(nav: NavHostController, openings: NoteOpenings) {
                 onOpenFolder = { kb, path -> nav.navigate(Routes.browse(kb, path)) },
                 onOpenNote = { kb, path -> nav.navigate(Routes.note(kb, path)) },
                 onSearch = { kb, filters -> nav.navigate(Routes.searchIn(kb, filters)) },
-                onNewNote = { kb, path, template, title -> nav.navigate(Routes.newNote(kb, path, template, title)) },
+                onNewNote = { kb, path, template, title ->
+                    nav.navigate(Routes.newNote(kb, path, template, title))
+                }
             )
         }
-        composable(Routes.DIAGRAMS, arguments = listOf(navArgument("kb") { type = NavType.StringType })) {
+        composable(
+            Routes.DIAGRAMS,
+            arguments = listOf(navArgument("kb") { type = NavType.StringType })
+        ) {
             DiagramListScreen(
                 onBack = { nav.popBackStack() },
-                onOpen = { kb, name -> nav.navigate(Routes.diagram(kb, name)) },
+                onOpen = { kb, name -> nav.navigate(Routes.diagram(kb, name)) }
             )
         }
         composable(
             Routes.DIAGRAM,
             arguments = listOf(
                 navArgument("kb") { type = NavType.StringType },
-                navArgument("name") { type = NavType.StringType },
-            ),
+                navArgument("name") { type = NavType.StringType }
+            )
         ) {
             DiagramScreen(
                 onBack = { nav.popBackStack() },
-                onOpenNote = { kb, path -> nav.navigate(Routes.note(kb, path)) },
+                onOpenNote = { kb, path -> nav.navigate(Routes.note(kb, path)) }
             )
         }
         composable(
             Routes.MAP_AROUND,
             arguments = listOf(
                 navArgument("kb") { type = NavType.StringType },
-                navArgument("focus") { type = NavType.StringType; defaultValue = "" },
-            ),
+                navArgument("focus") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
+            )
         ) {
             GraphScreen(
                 onBack = { nav.popBackStack() },
-                onOpenNote = { kb, path -> nav.navigate(Routes.note(kb, path)) },
+                onOpenNote = { kb, path -> nav.navigate(Routes.note(kb, path)) }
             )
         }
         composable(Routes.NOTE, arguments = kbArgs) { entry ->
@@ -253,7 +301,9 @@ private fun AppNavHost(nav: NavHostController, openings: NoteOpenings) {
             val saved by entry.savedStateHandle.getStateFlow(SAVED, false).collectAsState()
             remember(entry) {
                 entry.lifecycle.addObserver(
-                    LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_DESTROY) openings.forget(entry.id) },
+                    LifecycleEventObserver { _, event ->
+                        if (event == Lifecycle.Event.ON_DESTROY) openings.forget(entry.id)
+                    }
                 )
             }
             Box(Modifier.growFrom({ leaving -> openings.drawn(entry.id, leaving) }, this, MOTION)) {
@@ -266,26 +316,35 @@ private fun AppNavHost(nav: NavHostController, openings: NoteOpenings) {
                     onEdit = { kb, path -> nav.navigate(Routes.edit(kb, path)) },
                     onShowOnMap = { kb, path -> nav.navigate(Routes.mapAround(kb, path)) },
                     onOpenDiagram = { kb, name -> nav.navigate(Routes.diagram(kb, name)) },
-                    onSearch = { kb, filters -> nav.navigate(Routes.searchIn(kb, filters)) },
+                    onSearch = { kb, filters -> nav.navigate(Routes.searchIn(kb, filters)) }
                 )
             }
         }
         composable(
             Routes.EDIT,
             arguments = kbArgs + listOf(
-                navArgument("template") { type = NavType.StringType; defaultValue = "" },
-                navArgument("title") { type = NavType.StringType; defaultValue = "" },
-            ),
+                navArgument("template") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+                navArgument("title") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
+            )
         ) {
             EditScreen(
                 onDone = { nav.popBackStack() },
                 onSaved = {
                     nav.previousBackStackEntry?.savedStateHandle?.set(SAVED, true)
                     nav.popBackStack()
-                },
+                }
             )
         }
-        composable(Routes.CONFLICT, arguments = listOf(navArgument("kb") { type = NavType.StringType })) {
+        composable(
+            Routes.CONFLICT,
+            arguments = listOf(navArgument("kb") { type = NavType.StringType })
+        ) {
             ConflictScreen(onDone = { nav.popBackStack() })
         }
     }

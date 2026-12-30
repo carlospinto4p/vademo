@@ -36,23 +36,27 @@ class LinkLineBreakTest {
     fun longLinkNamesWrapAtTheirDashes() {
         val note = WikiLinks.toMarkdown(
             "The scorecard is in [[$name]] today.\n\n" +
-                "| Criterion | Evidence |\n|---|---|\n| Demand | [[$name]] |\n",
+                "| Criterion | Evidence |\n|---|---|\n| Demand | [[$name]] |\n"
         )
         compose.setContent {
             Markdown(
                 content = note,
                 components = markdownComponents(table = { NoteTable(it) }),
-                modifier = Modifier.width(200.dp),
+                modifier = Modifier.width(200.dp)
             )
         }
-        fun layouts() = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult))
-            .fetchSemanticsNodes()
-            .mapNotNull { node ->
-                val results = mutableListOf<TextLayoutResult>()
-                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
-                results.firstOrNull()
-            }
-            .filter { name in it.layoutInput.text.text.replace("​", "") }
+
+        fun layouts() =
+            compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult))
+                .fetchSemanticsNodes()
+                .mapNotNull { node ->
+                    val results = mutableListOf<TextLayoutResult>()
+                    node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(
+                        results
+                    )
+                    results.firstOrNull()
+                }
+                .filter { name in it.layoutInput.text.text.replace("​", "") }
 
         // The markdown is parsed off the main thread, so waiting for idle can
         // still find nothing drawn: wait for the text itself.
@@ -61,11 +65,17 @@ class LinkLineBreakTest {
 
         for (layout in layouts) {
             val text = layout.layoutInput.text.text
-            val lines = (0 until layout.lineCount).map { text.substring(layout.getLineStart(it), layout.getLineEnd(it)) }
+            val lines =
+                (0 until layout.lineCount).map {
+                    text.substring(layout.getLineStart(it), layout.getLineEnd(it))
+                }
             assertTrue("the name should need more than one line: $lines", lines.size > 1)
             for (line in lines.dropLast(1)) {
                 val end = line.trimEnd(' ', '​')
-                assertTrue("line ends inside a word: $lines", end.endsWith('-') || line.endsWith(' '))
+                assertTrue(
+                    "line ends inside a word: $lines",
+                    end.endsWith('-') || line.endsWith(' ')
+                )
             }
         }
     }

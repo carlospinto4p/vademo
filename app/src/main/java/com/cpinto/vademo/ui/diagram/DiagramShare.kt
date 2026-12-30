@@ -8,9 +8,9 @@ import androidx.core.content.FileProvider
 import com.cpinto.vademo.kb.Diagram
 import com.cpinto.vademo.kb.MermaidExport
 import com.cpinto.vademo.kb.writeAtomically
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /**
  * Export on a phone: instead of a save dialog, Android's share
@@ -32,7 +32,13 @@ internal object DiagramShare {
     suspend fun image(context: Context, name: String, picture: ImageBitmap) {
         val file = withContext(Dispatchers.IO) {
             File(File(context.cacheDir, "exports"), "$name.png").apply {
-                writeAtomically { picture.asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                writeAtomically {
+                    picture.asAndroidBitmap().compress(
+                        android.graphics.Bitmap.CompressFormat.PNG,
+                        100,
+                        it
+                    )
+                }
             }
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.exports", file)

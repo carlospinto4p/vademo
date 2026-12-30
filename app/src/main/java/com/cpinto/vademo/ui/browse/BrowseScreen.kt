@@ -56,7 +56,11 @@ import com.cpinto.vademo.ui.BackForward
 
 /** The ways to list a knowledge base at its top level (`docs/kb-views-and-queries.md`, "Views"). */
 private enum class View(val label: String) {
-    Folders("Folders"), Recent("Recent"), Types("Types"), Tags("Tags"), Health("Health")
+    Folders("Folders"),
+    Recent("Recent"),
+    Types("Types"),
+    Tags("Tags"),
+    Health("Health")
 }
 
 /** Collapsed into one row in the Types tab, since sources outnumber the notes you think with. */
@@ -70,7 +74,7 @@ fun BrowseScreen(
     onOpenNote: (kb: String, path: String) -> Unit,
     onSearch: (kb: String, filters: String) -> Unit,
     onNewNote: (kb: String, path: String, template: String, title: String) -> Unit,
-    viewModel: BrowseViewModel = hiltViewModel(),
+    viewModel: BrowseViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
@@ -88,7 +92,7 @@ fun BrowseScreen(
                     newNote = false
                     onNewNote(kbName, path, templatePath, title)
                 }
-            },
+            }
         )
     }
 
@@ -98,7 +102,7 @@ fun BrowseScreen(
                 ExtendedFloatingActionButton(
                     onClick = { newNote = true },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text("New note") },
+                    text = { Text("New note") }
                 )
             }
         },
@@ -110,22 +114,28 @@ fun BrowseScreen(
                     IconButton(onClick = { onSearch(viewModel.kbName, "") }) {
                         Icon(Icons.Filled.Search, contentDescription = "Search")
                     }
-                },
+                }
             )
-        },
+        }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (viewModel.isTop) {
                 SecondaryScrollableTabRow(selectedTabIndex = view.ordinal, edgePadding = 0.dp) {
                     View.entries.forEach {
-                        Tab(selected = view == it, onClick = { view = it }, text = { Text(it.label) })
+                        Tab(
+                            selected = view == it,
+                            onClick = { view = it },
+                            text = { Text(it.label) }
+                        )
                     }
                 }
             }
             val index = state.index
             when {
                 view == View.Folders -> FolderList(state, viewModel, onOpenFolder, onOpenNote)
+
                 index == null -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp))
+
                 // Recent, Types and Tags sort or group every note, so once per index.
                 view == View.Recent -> {
                     val recent = remember(index) { index.recent() }
@@ -135,6 +145,7 @@ fun BrowseScreen(
                         }
                     }
                 }
+
                 view == View.Types -> {
                     val byType = remember(index) { index.byType() }
                     LazyColumn(Modifier.fillMaxSize()) {
@@ -142,10 +153,17 @@ fun BrowseScreen(
                             if (type == SOURCE) {
                                 item(key = "type:$type") {
                                     ListItem(
-                                        modifier = Modifier.clickable { onSearch(kbName, "type:$SOURCE") },
-                                        leadingContent = { Icon(Icons.AutoMirrored.Outlined.LibraryBooks, contentDescription = null) },
+                                        modifier = Modifier.clickable {
+                                            onSearch(kbName, "type:$SOURCE")
+                                        },
+                                        leadingContent = {
+                                            Icon(
+                                                Icons.AutoMirrored.Outlined.LibraryBooks,
+                                                contentDescription = null
+                                            )
+                                        },
                                         headlineContent = { Text("Sources") },
-                                        supportingContent = { Text(count(notes.size)) },
+                                        supportingContent = { Text(count(notes.size)) }
                                     )
                                     HorizontalDivider()
                                 }
@@ -154,9 +172,13 @@ fun BrowseScreen(
                             item(key = "type:$type") {
                                 Text(
                                     "${type ?: "No type"} (${notes.size})",
-                                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+                                    modifier = Modifier.padding(
+                                        start = 16.dp,
+                                        top = 16.dp,
+                                        bottom = 4.dp
+                                    ),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                             items(notes, key = { "type:$type:" + it.path }) { note ->
@@ -165,6 +187,7 @@ fun BrowseScreen(
                         }
                     }
                 }
+
                 view == View.Health -> {
                     // Runs five searches over every note, so not on each recomposition.
                     val health = remember(index) { Health.counts(index) }
@@ -174,33 +197,42 @@ fun BrowseScreen(
                                 modifier = Modifier.clickable { onSearch(kbName, check.query) },
                                 leadingContent = {
                                     Icon(
-                                        if (n == 0) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
-                                        contentDescription = null,
+                                        if (n ==
+                                            0
+                                        ) {
+                                            Icons.Outlined.CheckCircle
+                                        } else {
+                                            Icons.Outlined.ErrorOutline
+                                        },
+                                        contentDescription = null
                                     )
                                 },
                                 headlineContent = { Text(check.name) },
-                                supportingContent = { Text(if (n == 0) "None" else count(n)) },
+                                supportingContent = { Text(if (n == 0) "None" else count(n)) }
                             )
                             HorizontalDivider()
                         }
                     }
                 }
+
                 else -> {
                     val tags = remember(index) { index.tagCounts() }
                     if (tags.isEmpty()) {
                         Text(
                             "No note has tags.",
                             modifier = Modifier.padding(16.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(tags, key = { it.first }) { (tag, n) ->
                             ListItem(
                                 modifier = Modifier.clickable { onSearch(kbName, "tag:$tag") },
-                                leadingContent = { Icon(Icons.Outlined.Sell, contentDescription = null) },
+                                leadingContent = {
+                                    Icon(Icons.Outlined.Sell, contentDescription = null)
+                                },
                                 headlineContent = { Text(tag) },
-                                supportingContent = { Text(count(n)) },
+                                supportingContent = { Text(count(n)) }
                             )
                             HorizontalDivider()
                         }
@@ -217,9 +249,13 @@ private fun count(n: Int) = if (n == 1) "1 note" else "$n notes"
 private fun NoteRow(note: IndexedNote, details: List<String>, onOpen: (IndexedNote) -> Unit) {
     ListItem(
         modifier = Modifier.clickable { onOpen(note) },
-        leadingContent = { Icon(Icons.Outlined.Description, contentDescription = null) },
+        leadingContent = {
+            Icon(Icons.Outlined.Description, contentDescription = null)
+        },
         headlineContent = { Text(note.title) },
-        supportingContent = details.takeIf { it.isNotEmpty() }?.let { { Text(it.joinToString(" · ")) } },
+        supportingContent = details.takeIf { it.isNotEmpty() }?.let {
+            { Text(it.joinToString(" · ")) }
+        }
     )
     HorizontalDivider()
 }
@@ -229,13 +265,17 @@ private fun FolderList(
     state: BrowseState,
     viewModel: BrowseViewModel,
     onOpenFolder: (kb: String, path: String) -> Unit,
-    onOpenNote: (kb: String, path: String) -> Unit,
+    onOpenNote: (kb: String, path: String) -> Unit
 ) {
     if (state.loaded && state.notes.isEmpty() && state.folders.isEmpty()) {
         Text(
-            if (state.templates.isNotEmpty()) "This folder is empty. Start a note with New note." else "This folder is empty.",
+            if (state.templates.isNotEmpty()) {
+                "This folder is empty. Start a note with New note."
+            } else {
+                "This folder is empty."
+            },
             modifier = Modifier.padding(16.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         return
     }
@@ -246,12 +286,16 @@ private fun FolderList(
             // A note arriving with a sync slides in, rather than the rows jumping.
             Column(Modifier.animateItem()) {
                 ListItem(
-                    modifier = Modifier.clickable { onOpenNote(viewModel.kbName, viewModel.pathOf(note)) },
-                    leadingContent = { Icon(Icons.Outlined.Description, contentDescription = null) },
+                    modifier = Modifier.clickable {
+                        onOpenNote(viewModel.kbName, viewModel.pathOf(note))
+                    },
+                    leadingContent = {
+                        Icon(Icons.Outlined.Description, contentDescription = null)
+                    },
                     headlineContent = { Text(note.title) },
                     supportingContent = listOfNotNull(note.type, note.status)
                         .takeIf { it.isNotEmpty() }
-                        ?.let { { Text(it.joinToString(" · ")) } },
+                        ?.let { { Text(it.joinToString(" · ")) } }
                 )
                 HorizontalDivider()
             }
@@ -259,10 +303,12 @@ private fun FolderList(
         items(state.folders, key = { "folder:" + it.dir.path }) { folder ->
             Column(Modifier.animateItem()) {
                 ListItem(
-                    modifier = Modifier.clickable { onOpenFolder(viewModel.kbName, viewModel.pathOf(folder)) },
+                    modifier = Modifier.clickable {
+                        onOpenFolder(viewModel.kbName, viewModel.pathOf(folder))
+                    },
                     leadingContent = { Icon(Icons.Outlined.Folder, contentDescription = null) },
                     headlineContent = { Text(folder.name) },
-                    supportingContent = { Text(count(folder.noteCount)) },
+                    supportingContent = { Text(count(folder.noteCount)) }
                 )
                 HorizontalDivider()
             }
@@ -279,9 +325,11 @@ private fun FolderList(
 private fun NewNoteDialog(
     templates: List<String>,
     onDismiss: () -> Unit,
-    onCreate: (template: String, title: String, name: String, onError: (String) -> Unit) -> Unit,
+    onCreate: (template: String, title: String, name: String, onError: (String) -> Unit) -> Unit
 ) {
-    var template by rememberSaveable { mutableStateOf(if ("note" in templates) "note" else templates.first()) }
+    var template by rememberSaveable {
+        mutableStateOf(if ("note" in templates) "note" else templates.first())
+    }
     var title by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var nameEdited by rememberSaveable { mutableStateOf(false) }
@@ -295,7 +343,11 @@ private fun NewNoteDialog(
                 Text("Template", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     templates.forEach {
-                        FilterChip(selected = it == template, onClick = { template = it }, label = { Text(it) })
+                        FilterChip(
+                            selected = it == template,
+                            onClick = { template = it },
+                            label = { Text(it) }
+                        )
                     }
                 }
                 OutlinedTextField(
@@ -306,7 +358,7 @@ private fun NewNoteDialog(
                         error = null
                     },
                     label = { Text("Title") },
-                    singleLine = true,
+                    singleLine = true
                 )
                 OutlinedTextField(
                     value = name,
@@ -319,16 +371,16 @@ private fun NewNoteDialog(
                     suffix = { Text(".md") },
                     singleLine = true,
                     isError = error != null,
-                    supportingText = error?.let { { Text(it) } },
+                    supportingText = error?.let { { Text(it) } }
                 )
             }
         },
         confirmButton = {
             TextButton(
                 onClick = { onCreate(template, title.trim(), name, { error = it }) },
-                enabled = title.isNotBlank() && name.isNotEmpty(),
+                enabled = title.isNotBlank() && name.isNotEmpty()
             ) { Text("Create") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }

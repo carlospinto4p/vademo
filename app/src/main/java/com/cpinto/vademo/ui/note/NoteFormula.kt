@@ -18,8 +18,8 @@ import com.hrm.latex.renderer.Latex
 import com.hrm.latex.renderer.measure.rememberLatexMeasurer
 import com.hrm.latex.renderer.model.LatexConfig
 import com.hrm.latex.renderer.model.LatexTheme
-import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.compose.components.MarkdownComponents
+import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
@@ -32,14 +32,21 @@ private fun formulaConfig(): LatexConfig {
     val size: TextUnit = MaterialTheme.typography.bodyLarge.fontSize
     val colour: Color = MaterialTheme.colorScheme.onSurface
     return remember(size, colour) {
-        LatexConfig(fontSize = size, theme = LatexTheme.light(color = colour), accessibilityEnabled = true)
+        LatexConfig(
+            fontSize = size,
+            theme = LatexTheme.light(color = colour),
+            accessibilityEnabled = true
+        )
     }
 }
 
 /** A `$$...$$` block: centred, scrolling sideways when wider than the screen. */
 @Composable
 fun FormulaBlock(tex: String) {
-    Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        contentAlignment = Alignment.Center
+    ) {
         Latex(tex, config = formulaConfig())
     }
 }
@@ -54,10 +61,15 @@ fun MarkdownWithFormulas(
     formulas: List<Formula>,
     typography: MarkdownTypography,
     components: MarkdownComponents,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     if (formulas.isEmpty()) {
-        Markdown(content = markdown, typography = typography, components = components, modifier = modifier)
+        Markdown(
+            content = markdown,
+            typography = typography,
+            components = components,
+            modifier = modifier
+        )
         return
     }
     val measurer = rememberLatexMeasurer(formulaConfig())
@@ -90,7 +102,7 @@ fun MarkdownWithFormulas(
         components = components,
         annotator = annotator,
         inlineContent = markdownInlineContent(drawn),
-        modifier = modifier,
+        modifier = modifier
     )
 }
 

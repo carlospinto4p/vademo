@@ -9,17 +9,17 @@ import com.cpinto.vademo.kb.DiagramFile
 import com.cpinto.vademo.kb.createDiagram
 import com.cpinto.vademo.kb.diagramsIn
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 @HiltViewModel
 class DiagramListViewModel @Inject constructor(
     savedState: SavedStateHandle,
-    private val repository: KbRepository,
+    private val repository: KbRepository
 ) : ViewModel() {
 
     val kbName: String = checkNotNull(savedState["kb"])
@@ -44,7 +44,9 @@ class DiagramListViewModel @Inject constructor(
     fun create(title: String, direction: Diagram.Direction, onCreated: (String) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             if (repository.needsChoice(kbName)) return@launch
-            val name = runCatching { createDiagram(kb.root, title, direction) }.getOrNull() ?: return@launch
+            val name =
+                runCatching { createDiagram(kb.root, title, direction) }.getOrNull()
+                    ?: return@launch
             withContext(Dispatchers.Main) { onCreated(name) }
         }
     }

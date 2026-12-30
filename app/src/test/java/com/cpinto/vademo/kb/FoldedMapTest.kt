@@ -13,7 +13,7 @@ class FoldedMapTest {
         title = title,
         folder = if ('/' in path) path.substringBefore('/') else "",
         path = path,
-        type = type,
+        type = type
     )
 
     private val notes = listOf(
@@ -23,9 +23,11 @@ class FoldedMapTest {
         note("ideas/scorecard.md", "Scorecard"),
         note("markets/saas.md", "SaaS"),
         note("sources/src-report.md", "A report", type = "source"),
-        note("markets/src-blog.md", "A blog post", type = "source"),
+        note("markets/src-blog.md", "A blog post", type = "source")
     )
+
     private fun at(path: String) = notes.indexOfFirst { it.path == path }
+
     private fun link(a: String, b: String) = minOf(at(a), at(b)) to maxOf(at(a), at(b))
 
     private val graph = NoteGraph(
@@ -35,11 +37,12 @@ class FoldedMapTest {
             link("ideas/ideas.md", "ideas/orchard.md"),
             link("ideas/orchard.md", "markets/saas.md"),
             link("ideas/scorecard.md", "markets/saas.md"),
-            link("ideas/orchard.md", "sources/src-report.md"),
-        ),
+            link("ideas/orchard.md", "sources/src-report.md")
+        )
     )
 
-    private fun FoldedMap.titleLinks() = links.map { (a, b) -> boxes[a].title to boxes[b].title }.toSet()
+    private fun FoldedMap.titleLinks() =
+        links.map { (a, b) -> boxes[a].title to boxes[b].title }.toSet()
 
     @Test
     fun `folded, the map is the index and one box per topic, sources left out`() {
@@ -59,12 +62,20 @@ class FoldedMapTest {
     @Test
     fun `an open topic is drawn note by note, its hub large`() {
         val map = FoldedMap.of(graph, open = setOf("ideas"), sources = false)
-        assertEquals(listOf("Home", "Ideas", "Orchard", "Scorecard", "markets"), map.boxes.map { it.title })
+        assertEquals(
+            listOf("Home", "Ideas", "Orchard", "Scorecard", "markets"),
+            map.boxes.map { it.title }
+        )
         assertTrue(map.boxes.none { it.folder == "ideas" && it.folded })
         assertEquals(listOf(true, true, false, false, true), map.boxes.map { it.large })
         assertEquals(
-            setOf("Home" to "Ideas", "Ideas" to "Orchard", "Orchard" to "markets", "Scorecard" to "markets"),
-            map.titleLinks(),
+            setOf(
+                "Home" to "Ideas",
+                "Ideas" to "Orchard",
+                "Orchard" to "markets",
+                "Scorecard" to "markets"
+            ),
+            map.titleLinks()
         )
     }
 
@@ -93,7 +104,13 @@ class FoldedMapTest {
 
     @Test
     fun `an open topic draws its hub and its most linked notes, the rest in one box`() {
-        val map = FoldedMap.of(lore(5), open = setOf("lore"), sources = false, limits = mapOf("lore" to 2))
+        val map =
+            FoldedMap.of(
+                lore(5),
+                open = setOf("lore"),
+                sources = false,
+                limits = mapOf("lore" to 2)
+            )
         // n3 and n4 are the most linked; they keep their order and the rest follow in one box.
         assertEquals(listOf("Home", "Lore", "n3", "n4", "3 more"), map.boxes.map { it.title })
         val rest = map.boxes.last()
@@ -101,29 +118,60 @@ class FoldedMapTest {
         assertEquals(3, rest.notes)
         assertNull(rest.path)
         // Links to the notes left over go to their box.
-        assertEquals(setOf("Home" to "Lore", "Lore" to "n3", "Lore" to "n4", "n3" to "n4", "Lore" to "3 more"), map.titleLinks())
+        assertEquals(
+            setOf(
+                "Home" to "Lore",
+                "Lore" to "n3",
+                "Lore" to "n4",
+                "n3" to "n4",
+                "Lore" to "3 more"
+            ),
+            map.titleLinks()
+        )
     }
 
     @Test
     fun `a topic draws up to the default limit, and all of it below that`() {
-        assertEquals(FoldedMap.LIMIT + 3, FoldedMap.of(lore(FoldedMap.LIMIT + 5), setOf("lore"), sources = false).boxes.size)
-        assertTrue(FoldedMap.of(lore(FoldedMap.LIMIT), setOf("lore"), sources = false).boxes.none { it.rest })
+        assertEquals(
+            FoldedMap.LIMIT + 3,
+            FoldedMap.of(lore(FoldedMap.LIMIT + 5), setOf("lore"), sources = false).boxes.size
+        )
+        assertTrue(
+            FoldedMap.of(lore(FoldedMap.LIMIT), setOf("lore"), sources = false).boxes.none {
+                it.rest
+            }
+        )
     }
 
     @Test
     fun `the note to keep is drawn whatever its links`() {
-        val map = FoldedMap.of(lore(5), open = setOf("lore"), sources = false, limits = mapOf("lore" to 2), keep = "lore/n0.md")
+        val map =
+            FoldedMap.of(
+                lore(5),
+                open = setOf("lore"),
+                sources = false,
+                limits = mapOf("lore" to 2),
+                keep = "lore/n0.md"
+            )
         assertEquals(listOf("Home", "Lore", "n0", "n3", "3 more"), map.boxes.map { it.title })
     }
 
     @Test
     fun `only the selected box's links are drawn besides the shape`() {
         val map = FoldedMap.of(graph, open = setOf("ideas"), sources = false)
-        fun drawn(selected: Int) = map.drawn(selected).map { (a, b) -> map.boxes[a].title to map.boxes[b].title }.toSet()
+
+        fun drawn(selected: Int) =
+            map.drawn(selected).map { (a, b) -> map.boxes[a].title to map.boxes[b].title }.toSet()
         val orchard = map.boxes.indexOfFirst { it.title == "Orchard" }
         // The shape: the index and topics among themselves, and each note with its own topic's hub.
         assertEquals(setOf("Home" to "Ideas", "Ideas" to "Orchard"), drawn(-1))
-        assertEquals(setOf("Home" to "Ideas", "Ideas" to "Orchard", "Orchard" to "markets"), drawn(orchard))
-        assertEquals(setOf("Ideas", "markets"), map.neighbours(orchard).map { map.boxes[it].title }.toSet())
+        assertEquals(
+            setOf("Home" to "Ideas", "Ideas" to "Orchard", "Orchard" to "markets"),
+            drawn(orchard)
+        )
+        assertEquals(
+            setOf("Ideas", "markets"),
+            map.neighbours(orchard).map { map.boxes[it].title }.toSet()
+        )
     }
 }

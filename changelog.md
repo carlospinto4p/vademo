@@ -1,6 +1,12 @@
 ## Changelog - vademo
 
 
+### v0.31.11 - 30th December 2026
+
+- Formatted all Kotlin files with `ktlint` 2.0.0, set up in `.editorconfig`, and fixed by hand what it reports.
+  Nothing in the app changes.
+
+
 ### v0.31.10 - 28th December 2026
 
 - Rotated changelog: archived 3 entries to `changelog/2026.md`.

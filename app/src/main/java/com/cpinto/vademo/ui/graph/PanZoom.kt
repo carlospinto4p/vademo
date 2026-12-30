@@ -74,11 +74,11 @@ private const val GLIDE_MS = 300
 
 private val FramingSaver = listSaver<Framing, Float>(
     save = { listOf(it.scale, it.x, it.y) },
-    restore = { Framing(it[0], it[1], it[2]) },
+    restore = { Framing(it[0], it[1], it[2]) }
 )
 private val SizeSaver = listSaver<IntSize, Int>(
     save = { listOf(it.width, it.height) },
-    restore = { IntSize(it[0], it[1]) },
+    restore = { IntSize(it[0], it[1]) }
 )
 
 /**
@@ -101,32 +101,51 @@ internal fun PanZoom(
     focus: Pair<Dp, Dp>? = null,
     /** A tap on the drawing outside anything that takes taps itself. */
     onTap: (() -> Unit)? = null,
-    content: @Composable () -> Unit,
+    content: @Composable () -> Unit
 ) {
     val density = LocalDensity.current
     val width = with(density) { contentWidth.toPx() }
     val height = with(density) { contentHeight.toPx() }
     // Saved, so coming back to a drawing (Back from a note opened on it) finds it as it was left, and a
     // note that grew out of one of its boxes shrinks back into that box where it still is.
-    var framing by rememberSaveable(stateSaver = FramingSaver) { mutableStateOf(Framing(1f, 0f, 0f)) }
+    var framing by rememberSaveable(stateSaver = FramingSaver) {
+        mutableStateOf(Framing(1f, 0f, 0f))
+    }
+
     /** The size of the screen [framing] is for; zero until first laid out. Opened afresh on any other. */
     var framedFor by rememberSaveable(stateSaver = SizeSaver) { mutableStateOf(IntSize.Zero) }
     var screen by remember { mutableStateOf(IntSize.Zero) }
     val scope = rememberCoroutineScope()
     var glide by remember { mutableStateOf<Job?>(null) }
 
-    val all = Viewport.all(width, height, screen.width.toFloat(), screen.height.toFloat(), MIN_SCALE)
+    val all =
+        Viewport.all(width, height, screen.width.toFloat(), screen.height.toFloat(), MIN_SCALE)
     val focusPx = focus?.let { (fx, fy) -> with(density) { fx.toPx() to fy.toPx() } }
     val openingOn = { screenWidth: Float, screenHeight: Float ->
-        if (focusPx == null) Viewport.opening(width, height, screenWidth, screenHeight, READABLE_SCALE, start)
-        else Viewport.openingAt(width, height, screenWidth, screenHeight, READABLE_SCALE, focusPx.first, focusPx.second)
+        if (focusPx ==
+            null
+        ) {
+            Viewport.opening(width, height, screenWidth, screenHeight, READABLE_SCALE, start)
+        } else {
+            Viewport.openingAt(
+                width,
+                height,
+                screenWidth,
+                screenHeight,
+                READABLE_SCALE,
+                focusPx.first,
+                focusPx.second
+            )
+        }
     }
     val opening = openingOn(screen.width.toFloat(), screen.height.toFloat())
     val glideTo = { target: Framing ->
         glide?.cancel()
         val from = framing
         glide = scope.launch {
-            animate(0f, 1f, animationSpec = tween(GLIDE_MS)) { t, _ -> framing = Viewport.between(from, target, t) }
+            animate(0f, 1f, animationSpec = tween(GLIDE_MS)) { t, _ ->
+                framing = Viewport.between(from, target, t)
+            }
         }
     }
     // Read by the double tap, which is set up once and outlives the composition that made it.
@@ -154,7 +173,9 @@ internal fun PanZoom(
             .pointerInput(Unit) {
                 detectTapGestures(
                     onTap = { currentOnTap?.invoke() },
-                    onDoubleTap = { at -> glideTo(Viewport.doubleTap(framing, currentAll, at.x, at.y)) },
+                    onDoubleTap = { at ->
+                        glideTo(Viewport.doubleTap(framing, currentAll, at.x, at.y))
+                    }
                 )
             }
             .pointerInput(Unit) {
@@ -178,10 +199,20 @@ internal fun PanZoom(
                     if (Viewport.flings(velocity.x, velocity.y)) {
                         glide = scope.launch {
                             launch {
-                                animateDecay(framing.x, velocity.x, FloatExponentialDecaySpec()) { x, _ -> framing = framing.copy(x = x) }
+                                animateDecay(framing.x, velocity.x, FloatExponentialDecaySpec()) {
+                                        x,
+                                        _
+                                    ->
+                                    framing = framing.copy(x = x)
+                                }
                             }
                             launch {
-                                animateDecay(framing.y, velocity.y, FloatExponentialDecaySpec()) { y, _ -> framing = framing.copy(y = y) }
+                                animateDecay(framing.y, velocity.y, FloatExponentialDecaySpec()) {
+                                        y,
+                                        _
+                                    ->
+                                    framing = framing.copy(y = y)
+                                }
                             }
                         }
                     }
@@ -190,10 +221,16 @@ internal fun PanZoom(
             .pointerInput(Unit) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
                     glide?.cancel()
-                    val zoomed = Viewport.zoomAt(framing, (framing.scale * zoom).coerceIn(MIN_SCALE, MAX_SCALE), centroid.x, centroid.y)
+                    val zoomed =
+                        Viewport.zoomAt(
+                            framing,
+                            (framing.scale * zoom).coerceIn(MIN_SCALE, MAX_SCALE),
+                            centroid.x,
+                            centroid.y
+                        )
                     framing = zoomed.copy(x = zoomed.x + pan.x, y = zoomed.y + pan.y)
                 }
-            },
+            }
     ) {
         Box(
             Modifier
@@ -206,7 +243,7 @@ internal fun PanZoom(
                     scaleX = framing.scale
                     scaleY = framing.scale
                 }
-                .then(contentModifier),
+                .then(contentModifier)
         ) {
             // Read only while drawing, so lines keep their width on screen without recomposing at each frame.
             CompositionLocalProvider(LocalZoom provides { framing.scale }) { content() }
@@ -215,11 +252,11 @@ internal fun PanZoom(
         if (screen != IntSize.Zero && opening.scale > all.scale) {
             SmallFloatingActionButton(
                 onClick = { glideTo(if (showingAll) opening else all) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
             ) {
                 Icon(
                     if (showingAll) Icons.Filled.ZoomIn else Icons.Filled.FitScreen,
-                    contentDescription = if (showingAll) "Zoom to read" else "Show all",
+                    contentDescription = if (showingAll) "Zoom to read" else "Show all"
                 )
             }
         }
@@ -235,20 +272,34 @@ internal fun PanZoom(
 fun Legend(entries: List<Pair<String, Color>>, modifier: Modifier, startOpen: Boolean = true) {
     var open by rememberSaveable { mutableStateOf(startOpen) }
     Surface(
-        modifier.clickable(onClickLabel = if (open) "Hide legend" else "Show legend") { open = !open },
+        modifier.clickable(onClickLabel = if (open) "Hide legend" else "Show legend") {
+            open = !open
+        },
         shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f)
     ) {
         Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (!open) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    entries.forEach { (_, colour) -> Box(Modifier.size(8.dp).background(colour, CircleShape)) }
-                    Text("Legend", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 3.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    entries.forEach { (_, colour) ->
+                        Box(Modifier.size(8.dp).background(colour, CircleShape))
+                    }
+                    Text(
+                        "Legend",
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(start = 3.dp)
+                    )
                 }
                 return@Column
             }
             entries.forEach { (label, colour) ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     Box(Modifier.size(10.dp).background(colour, CircleShape))
                     Text(label, style = MaterialTheme.typography.labelSmall)
                 }

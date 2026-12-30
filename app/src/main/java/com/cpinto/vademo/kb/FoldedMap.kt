@@ -17,7 +17,7 @@ data class MapBox(
     val notes: Int,
     val folded: Boolean,
     val large: Boolean,
-    val rest: Boolean = false,
+    val rest: Boolean = false
 )
 
 /**
@@ -33,8 +33,15 @@ data class MapBox(
 data class FoldedMap(val boxes: List<MapBox>, val links: List<Pair<Int, Int>>) {
 
     /** The boxes linked to box [box]. */
-    fun neighbours(box: Int): Set<Int> =
-        links.mapNotNullTo(mutableSetOf()) { (a, b) -> if (a == box) b else if (b == box) a else null }
+    fun neighbours(box: Int): Set<Int> = links.mapNotNullTo(mutableSetOf()) { (a, b) ->
+        if (a == box) {
+            b
+        } else if (b == box) {
+            a
+        } else {
+            null
+        }
+    }
 
     /**
      * The links to draw while box [selected] is selected (-1 for none): its
@@ -63,7 +70,7 @@ data class FoldedMap(val boxes: List<MapBox>, val links: List<Pair<Int, Int>>) {
             open: Set<String>,
             sources: Boolean,
             limits: Map<String, Int> = emptyMap(),
-            keep: String? = null,
+            keep: String? = null
         ): FoldedMap {
             val boxes = mutableListOf<MapBox>()
             // Note index in graph → box index, for the notes shown.
@@ -81,24 +88,53 @@ data class FoldedMap(val boxes: List<MapBox>, val links: List<Pair<Int, Int>>) {
                     val limit = limits[folder] ?: LIMIT
                     // The hub and the note to keep first, then the most linked; ties stay in file order.
                     val ranked = members.sortedWith(
-                        compareBy({ !isHub(it.value) }, { it.value.path != keep }, { -degree[it.index] }),
+                        compareBy(
+                            { !isHub(it.value) },
+                            { it.value.path != keep },
+                            { -degree[it.index] }
+                        )
                     )
                     val hubs = ranked.count { isHub(it.value) }
                     val drawn = ranked.take(hubs + limit).sortedBy { it.index }
                     for ((i, note) in drawn) {
                         boxOf[i] = boxes.size
-                        boxes += MapBox(note.title, folder, note.path, 1, folded = false, large = isHub(note))
+                        boxes +=
+                            MapBox(
+                                note.title,
+                                folder,
+                                note.path,
+                                1,
+                                folded = false,
+                                large = isHub(note)
+                            )
                     }
                     val left = ranked.drop(hubs + limit)
                     if (left.isNotEmpty()) {
                         left.forEach { boxOf[it.index] = boxes.size }
-                        boxes += MapBox("${left.size} more", folder, null, left.size, folded = false, large = false, rest = true)
+                        boxes +=
+                            MapBox(
+                                "${left.size} more",
+                                folder,
+                                null,
+                                left.size,
+                                folded = false,
+                                large = false,
+                                rest = true
+                            )
                     }
                     continue
                 }
                 val hub = members.firstOrNull { isHub(it.value) }?.value
                 members.forEach { boxOf[it.index] = boxes.size }
-                boxes += MapBox(hub?.title ?: folder, folder, hub?.path, members.size, folded = true, large = true)
+                boxes +=
+                    MapBox(
+                        hub?.title ?: folder,
+                        folder,
+                        hub?.path,
+                        members.size,
+                        folded = true,
+                        large = true
+                    )
             }
             val links = sortedSetOf(compareBy<Pair<Int, Int>>({ it.first }, { it.second }))
             for ((a, b) in graph.links) {

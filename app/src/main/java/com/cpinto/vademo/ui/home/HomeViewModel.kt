@@ -13,6 +13,8 @@ import com.cpinto.vademo.ui.kb.KbStart
 import com.cpinto.vademo.ui.kb.KbTab
 import com.cpinto.vademo.ui.kb.firstTab
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,15 +23,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
-import javax.inject.Inject
 
 data class HomeState(
     val kbs: List<KbInfo> = emptyList(),
     val syncStates: Map<String, SyncState> = emptyMap(),
     val hasRepos: Boolean = true,
     val canWrite: Boolean = true,
-    val tokenUnreadable: Boolean = false,
+    val tokenUnreadable: Boolean = false
 ) {
     val syncing: Boolean
         get() = syncStates.values.any { it == SyncState.Running }
@@ -52,7 +52,7 @@ internal fun kbToReopen(last: String?, kbs: List<KbInfo>): String? =
 class HomeViewModel @Inject constructor(
     private val repository: KbRepository,
     private val settings: SettingsRepository,
-    private val savedState: SavedStateHandle,
+    private val savedState: SavedStateHandle
 ) : ViewModel() {
 
     private val kbs = MutableStateFlow<List<KbInfo>>(emptyList())

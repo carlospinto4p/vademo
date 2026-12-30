@@ -1,9 +1,9 @@
 package com.cpinto.vademo.kb
 
+import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
 
 class HealthTest {
 
@@ -20,7 +20,10 @@ class HealthTest {
     fun `counts each check on a knowledge base read from disk`() {
         write("index.md", "[[consensus]]")
         write("consensus/consensus.md", "[[raft]] [[why-leaders]] [[answered]] [[old-question]]")
-        write("consensus/raft.md", front("algorithm", "draft") + "[[consensus]] [[paxos]] (unverified) (unverified)")
+        write(
+            "consensus/raft.md",
+            front("algorithm", "draft") + "[[consensus]] [[paxos]] (unverified) (unverified)"
+        )
         write("consensus/why-leaders.md", front("question", "draft") + "[[consensus]]")
         write("consensus/answered.md", front("question", "reviewed") + "[[consensus]]")
         write("consensus/old-question.md", front("question", "outdated") + "[[consensus]]")
@@ -42,9 +45,9 @@ class HealthTest {
                 // Answered (`reviewed`) and `outdated` questions are not open.
                 "Open questions" to 1,
                 "Waiting in the inbox" to 1,
-                "Duplicate names" to 0,
+                "Duplicate names" to 0
             ),
-            counts,
+            counts
         )
     }
 
@@ -60,7 +63,7 @@ class HealthTest {
         assertEquals(2, counts["Duplicate names"])
         assertEquals(
             listOf("consensus/raft.md", "ideas/raft.md"),
-            NoteSearch.search(listOf(index), "is:duplicate").map { it.note.path }.sorted(),
+            NoteSearch.search(listOf(index), "is:duplicate").map { it.note.path }.sorted()
         )
     }
 
