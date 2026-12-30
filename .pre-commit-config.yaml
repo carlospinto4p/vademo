@@ -26,3 +26,14 @@ repos:
         # Only files pre-commit classifies as text — real binaries (images,
         # fonts) legitimately contain NUL and must not be flagged.
         types: [text]
+  - repo: local
+    hooks:
+      # Rewrites the file, and the commit stops so the result can be staged.
+      # The rules are in `.editorconfig`.
+      - id: ktlint
+        name: ktlint
+        entry: .pre-commit-scripts/ktlint.sh
+        language: script
+        files: '\.kts?$'
+        # One process at a time: each starts a Java machine.
+        require_serial: true
