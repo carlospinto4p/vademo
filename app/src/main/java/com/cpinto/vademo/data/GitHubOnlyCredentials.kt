@@ -26,7 +26,7 @@ class GitHubOnlyCredentials(token: String) : CredentialsProvider() {
         uri != null && isGitHub(uri) && token.get(uri, *items)
 
     companion object {
-        fun isGitHub(uri: URIish): Boolean =
-            uri.scheme.equals("https", ignoreCase = true) && uri.host.equals("github.com", ignoreCase = true)
+        fun isGitHub(uri: URIish): Boolean = uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host.equals("github.com", ignoreCase = true)
     }
 }

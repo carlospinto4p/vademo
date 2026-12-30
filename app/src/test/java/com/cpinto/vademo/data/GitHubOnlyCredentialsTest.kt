@@ -29,7 +29,7 @@ class GitHubOnlyCredentialsTest {
             "https://github.com.example.org/kb-x.git",
             "https://example.org/github.com/kb-x.git",
             "http://github.com/example/kb-x.git",
-            "file:///tmp/kb-x.git",
+            "file:///tmp/kb-x.git"
         )) {
             val password = CredentialItem.Password()
             assertFalse(credentials.get(URIish(url), CredentialItem.Username(), password), url)

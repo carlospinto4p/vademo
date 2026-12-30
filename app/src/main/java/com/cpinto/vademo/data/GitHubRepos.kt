@@ -1,5 +1,9 @@
 package com.cpinto.vademo.data
 
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -7,10 +11,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
-import javax.inject.Inject
 
 /** A repository the token can see, as GitHub's `GET /user/repos` describes it. */
 @Serializable
@@ -20,12 +20,13 @@ data class GitHubRepo(
     @SerialName("clone_url") val cloneUrl: String,
     @SerialName("private") val isPrivate: Boolean = false,
     val description: String? = null,
-    val archived: Boolean = false,
+    val archived: Boolean = false
 )
 
 sealed interface RepoSearch {
     /** The token's knowledge bases, public and private, by full name. */
     data class Found(val repos: List<GitHubRepo>) : RepoSearch
+
     data class Failed(val message: String) : RepoSearch
 }
 
@@ -55,7 +56,9 @@ class GitHubRepoFinder internal constructor(private val http: HttpGet) {
             val answer = try {
                 http.get(next, token.trim())
             } catch (e: IOException) {
-                return@withContext RepoSearch.Failed("Could not reach GitHub: ${e.message ?: e.javaClass.simpleName}")
+                return@withContext RepoSearch.Failed(
+                    "Could not reach GitHub: ${e.message ?: e.javaClass.simpleName}"
+                )
             }
             failure(answer)?.let { return@withContext RepoSearch.Failed(it) }
             try {
@@ -98,10 +101,16 @@ class GitHubRepoFinder internal constructor(private val http: HttpGet) {
         /** What to tell the person when GitHub did not answer with the list, or `null` when it did. */
         internal fun failure(answer: HttpAnswer): String? = when {
             answer.status in 200..299 -> null
-            answer.status == 401 -> "GitHub refused the token. Check that it is typed right and has not expired."
-            answer.status == 429 || (answer.status == 403 && answer.body.contains("rate limit", ignoreCase = true)) ->
+
+            answer.status == 401 ->
+                "GitHub refused the token. Check that it is typed right and has not expired."
+
+            answer.status == 429 ||
+                (answer.status == 403 && answer.body.contains("rate limit", ignoreCase = true)) ->
                 "GitHub is limiting how often it is asked. Try again in a few minutes."
+
             answer.status == 403 -> "The token is not allowed to list repositories."
+
             else -> "GitHub answered ${answer.status} instead of the list."
         }
     }

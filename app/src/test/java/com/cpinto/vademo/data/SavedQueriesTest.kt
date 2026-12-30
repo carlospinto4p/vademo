@@ -19,16 +19,26 @@ class SavedQueriesTest {
     fun `decoding nothing, or a damaged line, gives what can be read`() {
         assertEquals(emptyList<SavedQuery>(), SavedQueries.decode(null))
         assertEquals(emptyList<SavedQuery>(), SavedQueries.decode(""))
-        assertEquals(listOf(drafts), SavedQueries.decode("no tab here\n\tno name\nno query\t\nDrafts to review\tstatus:draft"))
+        assertEquals(
+            listOf(drafts),
+            SavedQueries.decode(
+                "no tab here\n\tno name\nno query\t\nDrafts to review\tstatus:draft"
+            )
+        )
     }
 
     @Test
     fun `put adds last, or replaces a search of the same name where it stands`() {
-        val two = SavedQueries.put(SavedQueries.put(emptyList(), drafts.name, drafts.query), raft.name, raft.query)
+        val two =
+            SavedQueries.put(
+                SavedQueries.put(emptyList(), drafts.name, drafts.query),
+                raft.name,
+                raft.query
+            )
         assertEquals(listOf(drafts, raft), two)
         assertEquals(
             listOf(SavedQuery("drafts TO review", "status:draft type:concept"), raft),
-            SavedQueries.put(two, "drafts TO review", "status:draft type:concept"),
+            SavedQueries.put(two, "drafts TO review", "status:draft type:concept")
         )
     }
 
@@ -53,6 +63,9 @@ class SavedQueriesTest {
         assertEquals("kb:business status:draft", SavedQueries.applied(drafts, "kb:business "))
         assertEquals(raft.query, SavedQueries.applied(raft, "kb:business "))
         // Only the knowledge-base filter is kept from where the search started.
-        assertEquals("kb:business status:draft", SavedQueries.applied(drafts, "kb:business tag:x words"))
+        assertEquals(
+            "kb:business status:draft",
+            SavedQueries.applied(drafts, "kb:business tag:x words")
+        )
     }
 }
