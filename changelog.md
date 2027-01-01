@@ -1,6 +1,11 @@
 ## Changelog - vademo
 
 
+### v0.31.15 - 1st January 2027
+
+- Rotated changelog: archived 2 entries to `changelog/2026.md`.
+
+
 ### v0.31.14 - 31st December 2026
 
 - Updated the comments and help text of two changelog scripts from their
@@ -293,28 +298,3 @@
   (local, web or the phone) and in all of the owner's repositories, replacing
   "Merge Finished Work Into Main", which merged only once a task was done.
   The post-change workflow step now says the same.
-
-
-### v0.29.6 - 23rd November 2026
-
-- Fixed diagram text cut short with no way to read the rest. Tapping a
-  box or group that is not a note, which did nothing, now opens a sheet
-  with its whole name, what its legend calls it, its status, its notes and
-  what it refers to, and Edit when it can be edited. A group title wraps
-  to two lines when the group has no note under it, which fits the room
-  the layout leaves above its boxes.
-- Added `DiagramDialog.Details` and `DetailsSheet`; `DiagramViewModel`
-  tells with `tapOpens` whether a tap opens a box or is part of drawing an
-  arrow or selecting.
-- Tests: `DiagramEditTest.tapABoxThatIsNotANoteToReadAllOfIt`.
-
-
-### v0.29.5 - 23rd November 2026
-
-- Fixed lines on the map of notes and diagram arrows breaking up when
-  zoomed out: drawn 1.5 dp wide before scaling, they came out near half a
-  pixel on a whole map. They now stay at least 1 dp on screen whatever the
-  zoom; a picture shared as an image keeps its own widths.
-- Added `Viewport.lineWidth`, and `LocalZoom`, which `PanZoom` provides
-  for drawing code to read.
-- Tests: `ViewportTest`, `lineWidth`.
